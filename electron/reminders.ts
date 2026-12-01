@@ -3,12 +3,11 @@ import { reminderText, resolveLanguage, type Language, type NailCueSettings, typ
 import { IPC_EVENTS, type OverlayPayload } from './ipc-channels';
 import { mainTexts } from './main-texts';
 import { nextNotificationStatus, type NotificationOutcome, type NotificationStatus } from './notification-status';
-import { applyCaptureExclusion, createOverlayWindow, getWindow, positionOverlay } from './windows';
+import { createOverlayWindow, getWindow, positionOverlay } from './windows';
 
 interface OverlayRequest {
   payload: OverlayPayload;
   position: OverlayPosition;
-  excludeFromCapture: boolean;
 }
 
 const OVERLAY_DURATION_MS = 8000;
@@ -75,7 +74,6 @@ function deliver(request: OverlayRequest): void {
   const { payload } = request;
   const win = getWindow('overlay');
   if (!win) return;
-  applyCaptureExclusion(win, request.excludeFromCapture);
   positionOverlay(win, request.position);
   win.webContents.send(IPC_EVENTS.overlayShow, payload);
   win.showInactive();
@@ -87,7 +85,6 @@ function showOverlay(text: string, lang: Language, settings: NailCueSettings): v
   const request: OverlayRequest = {
     payload: { text, durationMs: OVERLAY_DURATION_MS, language: lang },
     position: settings.overlayPosition,
-    excludeFromCapture: settings.excludeOverlayFromCapture,
   };
   if (!getWindow('overlay')) {
     overlayReady = false;

@@ -246,17 +246,6 @@
                 <label for="position-corner">{{ t.positionCorner }}</label>
                 <p id="position-corner-help" class="help">{{ t.positionCornerHelp }}</p>
               </div>
-              <div class="choice">
-                <input
-                  id="capture-exclude"
-                  type="checkbox"
-                  [checked]="current().excludeOverlayFromCapture"
-                  aria-describedby="capture-help"
-                  (change)="setCaptureExclusion($event)"
-                />
-                <label for="capture-exclude">{{ t.captureLabel }}</label>
-                <p id="capture-help" class="help">{{ t.captureHelp }}</p>
-              </div>
             </fieldset>
 
             <fieldset>
@@ -322,6 +311,21 @@
                   <option value="de" [selected]="current().language === 'de'">{{ t.langDe }}</option>
                   <option value="en" [selected]="current().language === 'en'">{{ t.langEn }}</option>
                 </select>
+              </div>
+            </div>
+            <div class="row toggle">
+              <div class="row-text">
+                <label for="capture-exclude">{{ t.captureLabel }}</label>
+                <p id="capture-help" class="help">{{ t.captureHelp }}</p>
+              </div>
+              <div class="row-control">
+                <input
+                  id="capture-exclude"
+                  type="checkbox"
+                  [checked]="current().excludeWindowsFromCapture"
+                  aria-describedby="capture-help"
+                  (change)="setCaptureExclusion($event)"
+                />
               </div>
             </div>
             <div class="row toggle">

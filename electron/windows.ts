@@ -12,6 +12,9 @@ const closedListeners: Array<(role: WindowRole) => void> = [];
 
 const OVERLAY_SIZE = { width: 440, height: 150 };
 
+/** Mirrors settings.excludeWindowsFromCapture; set by setCaptureExclusion. Protected until told otherwise. */
+let captureExcluded = true;
+
 /** Matches `--nc-canvas` in ui/src/styles.scss, so a window does not flash the wrong theme while loading. */
 const CANVAS = { light: '#fdfcff', dark: '#17132b' } as const;
 function windowBackground(): string {
@@ -40,6 +43,7 @@ function createWindow(role: WindowRole, options: Electron.BrowserWindowConstruct
     ...options,
     webPreferences: webPreferences(options.webPreferences),
   });
+  win.setContentProtection(captureExcluded);
   const id = win.webContents.id;
   roleRegistry.set(id, role);
   windows.set(role, win);
@@ -174,7 +178,14 @@ export function positionOverlay(win: BrowserWindow, mode: OverlayPosition): void
   win.setBounds({ x, y, width: OVERLAY_SIZE.width, height: OVERLAY_SIZE.height });
 }
 
-/** Best effort: excludes the window from screenshots/screen sharing (macOS sharing type none, Windows WDA_EXCLUDEFROMCAPTURE). */
-export function applyCaptureExclusion(win: BrowserWindow, excluded: boolean): void {
-  win.setContentProtection(excluded);
+/**
+ * Best effort, same mechanism as e.g. KeePassXC: asks the OS to leave every NailCue window out of
+ * screenshots and screen sharing (macOS sharing type none, Windows WDA_EXCLUDEFROMCAPTURE).
+ * Applies to open windows right away and to every window created later.
+ */
+export function setCaptureExclusion(excluded: boolean): void {
+  captureExcluded = excluded;
+  for (const win of windows.values()) {
+    if (!win.isDestroyed()) win.setContentProtection(excluded);
+  }
 }

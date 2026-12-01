@@ -13,7 +13,7 @@ import { registerAppProtocol, registerPrivilegedScheme } from './protocol';
 import { overlayWindowClosed, resolveUiLanguage } from './reminders';
 import { applyLaunchAtLogin, readSettings } from './settings-store';
 import { createTray, destroyTray, updateTray, type TrayActions } from './tray';
-import { createDetectorWindow, onWindowClosed, openSettingsWindow } from './windows';
+import { createDetectorWindow, onWindowClosed, openSettingsWindow, setCaptureExclusion } from './windows';
 
 const uiRoot = join(__dirname, '..', 'ui', 'browser');
 
@@ -51,6 +51,7 @@ function refreshTray(): void {
 }
 
 function onSettingsChanged(): void {
+  setCaptureExclusion(readSettings().excludeWindowsFromCapture);
   broadcastSettings();
   refreshTray();
 }
@@ -90,6 +91,8 @@ if (!app.requestSingleInstanceLock()) {
     const settings = readSettings();
     // Autostart only registers the app; the camera never starts on its own.
     applyLaunchAtLogin(settings.launchAtLogin);
+    // Before any window exists, so no window is ever capturable against the user's choice.
+    setCaptureExclusion(settings.excludeWindowsFromCapture);
 
     createTray(getStatus(), resolveUiLanguage(settings), trayActions);
     createDetectorWindow();

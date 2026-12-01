@@ -210,7 +210,7 @@ export class Settings implements OnInit {
     return this.save({ overlayPosition });
   }
   protected setCaptureExclusion(event: Event): Promise<void> {
-    return this.save({ excludeOverlayFromCapture: (event.target as HTMLInputElement).checked });
+    return this.save({ excludeWindowsFromCapture: (event.target as HTMLInputElement).checked });
   }
   protected setPreset(reminderPreset: ReminderPreset): Promise<void> {
     return this.save({ reminderPreset });

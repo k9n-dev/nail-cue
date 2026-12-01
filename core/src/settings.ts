@@ -27,8 +27,11 @@ export interface NailCueSettings {
   customWording: string;
   /** Overlay placement: near the mouse cursor or fixed top-right corner. Native notifications cannot be placed. */
   overlayPosition: OverlayPosition;
-  /** Best effort: ask the OS to leave the overlay out of screenshots and screen sharing. */
-  excludeOverlayFromCapture: boolean;
+  /**
+   * Best effort: ask the OS to leave all NailCue windows (settings, debug view with camera image,
+   * overlay) out of screenshots and screen sharing. Off is needed for own screenshots/bug reports.
+   */
+  excludeWindowsFromCapture: boolean;
   language: LanguageSetting;
   launchAtLogin: boolean;
 }
@@ -49,7 +52,7 @@ export const DEFAULT_SETTINGS: NailCueSettings = {
   reminderPreset: 'fingers',
   customWording: '',
   overlayPosition: 'cursor',
-  excludeOverlayFromCapture: true,
+  excludeWindowsFromCapture: true,
   language: 'system',
   launchAtLogin: false,
 };
@@ -115,8 +118,8 @@ function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
     reminderPreset: pick('reminderPreset', (v) => oneOf(v, REMINDER_PRESETS, base.reminderPreset)),
     customWording: pick('customWording', (v) => (typeof v === 'string' ? sanitizeCustomWording(v) : base.customWording)),
     overlayPosition: pick('overlayPosition', (v) => oneOf(v, OVERLAY_POSITIONS, base.overlayPosition)),
-    excludeOverlayFromCapture: pick('excludeOverlayFromCapture', (v) =>
-      typeof v === 'boolean' ? v : base.excludeOverlayFromCapture,
+    excludeWindowsFromCapture: pick('excludeWindowsFromCapture', (v) =>
+      typeof v === 'boolean' ? v : base.excludeWindowsFromCapture,
     ),
     language: pick('language', (v) => oneOf(v, LANGUAGE_SETTINGS, base.language)),
     launchAtLogin: pick('launchAtLogin', (v) => (typeof v === 'boolean' ? v : base.launchAtLogin)),
@@ -127,9 +130,12 @@ function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
 const LEGACY_DEFAULT_COOLDOWN_MINUTES = 10;
 const LEGACY_DEFAULT_PRESET: ReminderPreset = 'pause';
 
-/** True for settings written before the cooldown moved from minutes to seconds. */
+/** Keys of older settings files that are renamed or converted by migrateSettings. */
+const LEGACY_KEYS = ['cooldownMinutes', 'excludeOverlayFromCapture'] as const;
+
+/** True for settings that still contain a key from an older version. */
 export function isLegacySettings(raw: unknown): boolean {
-  return isRecord(raw) && has(raw, 'cooldownMinutes');
+  return isRecord(raw) && LEGACY_KEYS.some((key) => has(raw, key));
 }
 
 /**
@@ -139,15 +145,26 @@ export function isLegacySettings(raw: unknown): boolean {
  */
 export function migrateSettings(raw: unknown): unknown {
   if (!isLegacySettings(raw)) return raw;
-  const { cooldownMinutes, ...rest } = raw as Record<string, unknown>;
+  const source = raw as Record<string, unknown>;
+  const { cooldownMinutes, excludeOverlayFromCapture, ...rest } = source;
   const migrated: Record<string, unknown> = { ...rest };
-  if (typeof cooldownMinutes === 'number' && Number.isFinite(cooldownMinutes)) {
-    migrated['cooldownSeconds'] =
-      cooldownMinutes === LEGACY_DEFAULT_COOLDOWN_MINUTES ? DEFAULT_SETTINGS.cooldownSeconds : cooldownMinutes * 60;
-  } else {
-    delete migrated['cooldownSeconds'];
+
+  if (has(source, 'cooldownMinutes')) {
+    if (typeof cooldownMinutes === 'number' && Number.isFinite(cooldownMinutes)) {
+      migrated['cooldownSeconds'] =
+        cooldownMinutes === LEGACY_DEFAULT_COOLDOWN_MINUTES ? DEFAULT_SETTINGS.cooldownSeconds : cooldownMinutes * 60;
+    } else {
+      delete migrated['cooldownSeconds'];
+    }
+    if (migrated['reminderPreset'] === LEGACY_DEFAULT_PRESET) {
+      migrated['reminderPreset'] = DEFAULT_SETTINGS.reminderPreset;
+    }
   }
-  if (migrated['reminderPreset'] === LEGACY_DEFAULT_PRESET) migrated['reminderPreset'] = DEFAULT_SETTINGS.reminderPreset;
+
+  // The overlay-only switch now covers all windows. The old key wins, because electron-store
+  // already merged the new key's default into the file.
+  if (has(source, 'excludeOverlayFromCapture')) migrated['excludeWindowsFromCapture'] = excludeOverlayFromCapture;
+
   return migrated;
 }
 

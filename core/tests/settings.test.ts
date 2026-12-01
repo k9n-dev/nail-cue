@@ -23,7 +23,7 @@ describe('defaults', () => {
       reminderStyle: 'overlay',
       reminderPreset: 'fingers',
       overlayPosition: 'cursor',
-      excludeOverlayFromCapture: true,
+      excludeWindowsFromCapture: true,
       customWording: '',
       language: 'system',
       launchAtLogin: false,
@@ -165,21 +165,21 @@ describe('overlay settings and migration', () => {
     const old = { threshold: 0.4, reminderStyle: 'notification' };
     const s = sanitizeSettings(old);
     expect(s.overlayPosition).toBe('cursor');
-    expect(s.excludeOverlayFromCapture).toBe(true);
+    expect(s.excludeWindowsFromCapture).toBe(true);
     expect(s.reminderPreset).toBe('fingers');
     expect(s.threshold).toBe(0.4);
     expect(s.reminderStyle).toBe('notification');
   });
   it('rejects invalid values', () => {
-    const s = sanitizeSettings({ overlayPosition: 'middle', excludeOverlayFromCapture: 'yes', reminderPreset: 'x' });
+    const s = sanitizeSettings({ overlayPosition: 'middle', excludeWindowsFromCapture: 'yes', reminderPreset: 'x' });
     expect(s.overlayPosition).toBe('cursor');
-    expect(s.excludeOverlayFromCapture).toBe(true);
+    expect(s.excludeWindowsFromCapture).toBe(true);
     expect(s.reminderPreset).toBe('fingers');
   });
   it('patches the new fields', () => {
-    const s = applyPatch(DEFAULT_SETTINGS, { overlayPosition: 'corner', excludeOverlayFromCapture: false });
+    const s = applyPatch(DEFAULT_SETTINGS, { overlayPosition: 'corner', excludeWindowsFromCapture: false });
     expect(s.overlayPosition).toBe('corner');
-    expect(s.excludeOverlayFromCapture).toBe(false);
+    expect(s.excludeWindowsFromCapture).toBe(false);
   });
   it('sanitizes custom wording incl. emoji and length', () => {
     expect(sanitizeCustomWording('  Hi\n\tthere 🙈  ')).toBe('Hi there 🙈');
@@ -220,5 +220,29 @@ describe('migration from cooldown minutes to seconds', () => {
     expect(isLegacySettings(once)).toBe(false);
     const pausedLater = applyPatch(once, { reminderPreset: 'pause' });
     expect(sanitizeSettings(pausedLater).reminderPreset).toBe('pause');
+  });
+});
+
+describe('migration of the capture switch to all windows', () => {
+  it('protects all windows by default', () => {
+    expect(DEFAULT_SETTINGS.excludeWindowsFromCapture).toBe(true);
+  });
+
+  it('carries an explicit "off" from the old overlay-only key over, despite the merged new default', () => {
+    const s = sanitizeSettings({ excludeOverlayFromCapture: false, excludeWindowsFromCapture: true });
+    expect(s.excludeWindowsFromCapture).toBe(false);
+    expect(Object.keys(s)).not.toContain('excludeOverlayFromCapture');
+  });
+
+  it('does not touch the cooldown when only the capture key is legacy', () => {
+    const s = sanitizeSettings({ excludeOverlayFromCapture: true, cooldownSeconds: 45, reminderPreset: 'pause' });
+    expect(isLegacySettings({ excludeOverlayFromCapture: true })).toBe(true);
+    expect(s.cooldownSeconds).toBe(45);
+    expect(s.reminderPreset).toBe('pause');
+    expect(s.excludeWindowsFromCapture).toBe(true);
+  });
+
+  it('falls back to the default for an invalid old value', () => {
+    expect(sanitizeSettings({ excludeOverlayFromCapture: 'no' }).excludeWindowsFromCapture).toBe(true);
   });
 });
