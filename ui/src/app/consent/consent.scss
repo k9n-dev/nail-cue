@@ -1,0 +1,35 @@
+.card {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: var(--nc-white);
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgb(55 35 155 / 12%);
+}
+
+.tagline {
+  margin-top: 0;
+  color: var(--nc-deep);
+}
+
+ul {
+  padding-left: 1.2rem;
+}
+
+li {
+  margin-bottom: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.note {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  border-top: 1px solid var(--nc-pale);
+  padding-top: 1rem;
+}

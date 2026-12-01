@@ -1,0 +1,9 @@
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  fsevents: true
+  "@parcel/watcher": true
+  lmdb: true
+  msgpackr-extract: true
+nodeLinker: hoisted

@@ -3,3 +3,11 @@ build/
 .DS_Store
 *.xcodeproj/xcuserdata
 .swiftpm/
+node_modules/
+dist/
+release/
+.angular/
+assets/models/*.task
+ui/public/mediapipe/
+.tmp/
+.agents/

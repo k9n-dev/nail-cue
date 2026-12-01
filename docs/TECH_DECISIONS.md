@@ -17,6 +17,7 @@ Stand: 30.11.2026. Ersetzt den bisherigen Swift/SwiftUI-Prototyp.
 |---|---|---|
 | Laufzeit | Electron (Node.js im Hauptprozess, Chromium im Renderer) | MIT |
 | Sprache | TypeScript | Apache 2.0 |
+| Paketmanager | pnpm | MIT |
 | UI (Einstellungen, Onboarding) | Angular (standalone components, signals) | MIT |
 | Hand-/Gesichtserkennung | `@mediapipe/tasks-vision`: HandLandmarker + FaceLandmarker | Apache 2.0 |
 | Einstellungen | `electron-store` | MIT |
@@ -92,3 +93,12 @@ Der Swift-Code selbst wird nicht weiterverwendet.
 ## Erster Meilenstein: Prototyp
 
 Ein Electron-Fenster zeigt das Kamerabild mit den eingezeichneten Hand- und Mund-Landmarks und dem normierten Abstand live. Damit lässt sich am echten Schreibtisch prüfen, wie gut die Heuristik trennt, bevor Tray, Einstellungen und Erinnerungen gebaut werden.
+## Meilenstein-1-Entscheidungen
+- Paketmanager: pnpm mit `nodeLinker: hoisted` (electron-builder) und `allowBuilds` nur für Electron, esbuild und die nötigen nativen Helfer. Versionen sind exakt gepinnt, `pnpm-lock.yaml` wird eingecheckt.
+- Build: Angular CLI (`@angular/build:application`) baut die UI nach `dist/ui/browser`. Hauptprozess und Preload werden mit esbuild zu CommonJS gebündelt (`dist/electron/*.cjs`), weil `electron-store` 12 reines ESM ist und ein sandboxed Preload CJS braucht. Alle Laufzeit-Pakete sind daher `devDependencies`, das Paket enthält nur `dist/`.
+- Laden der UI über ein eigenes `app://`-Protokoll statt `file://`, damit WASM und Modelle per `fetch` mit korrektem MIME-Typ geladen werden und die CSP wie im Release gilt.
+- Netzwerk: CSP `connect-src 'self'` plus Request-Filter im Hauptprozess. MediaPipe versucht Telemetrie an einen Google-Host zu senden. Das wird blockiert.
+- Erkennung läuft im Prototyp im selben Renderer wie die Debug-Ansicht, in einem Modul ohne Angular-Importe hinter `GestureDetector`. In Meilenstein 2 wandert es in ein verstecktes Fenster mit `backgroundThrottling: false`.
+- Modelle werden einmalig per Skript geladen (SHA-256 in `assets/models/SHA256SUMS`), sind nicht im Git und werden mit der App gebündelt.
+- TypeScript 6.0.3: Angular 22.3 und typescript-eslint 8.74 verlangen kleiner als 6.1.
+- macOS-Paket ist ad-hoc signiert (`identity: "-"`). Ohne Signatur wäre die durch die Info.plist-Änderung ungültige Signatur ein Startrisiko auf Apple Silicon.

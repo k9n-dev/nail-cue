@@ -1,0 +1,155 @@
+.layout {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-areas:
+    'head head'
+    'stage controls'
+    'stage metrics';
+  align-items: start;
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'head' 'stage' 'controls' 'metrics';
+  }
+}
+
+header {
+  grid-area: head;
+}
+
+.stage {
+  grid-area: stage;
+  background: var(--nc-deep);
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  position: relative;
+}
+
+.mirror {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1); // mirrors video and overlay together
+
+  &.hidden {
+    visibility: hidden;
+  }
+
+  video,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--nc-pale);
+}
+
+.controls {
+  grid-area: controls;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.metrics {
+  grid-area: metrics;
+  background: var(--nc-white);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 600;
+
+  .dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    border: 2px solid var(--nc-deep);
+    background: transparent;
+  }
+
+  &.live .dot {
+    background: #d11a2a;
+    border-color: #d11a2a;
+  }
+}
+
+.stop {
+  font-size: 1.1rem;
+}
+
+.privacy,
+.note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.alert {
+  background: var(--nc-white);
+  border-left: 6px solid var(--nc-danger);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+
+  h2 {
+    font-size: 1.05rem;
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+}
+
+dt {
+  font-size: 0.9rem;
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  &.yes {
+    font-weight: 700;
+    color: var(--nc-ok);
+  }
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.75rem;
+
+  label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+  }
+}

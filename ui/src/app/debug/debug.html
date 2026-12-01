@@ -1,0 +1,94 @@
+<main class="layout">
+  <header>
+    <h1>{{ t.appName }}</h1>
+    <p class="note">{{ t.experimental }}</p>
+  </header>
+
+  <section class="stage" aria-label="{{ t.videoLabel }}">
+    <div class="mirror" [class.hidden]="detection.cameraState() !== 'on'">
+      <video #video muted playsinline [attr.aria-label]="t.videoLabel"></video>
+      <canvas #overlay [attr.aria-label]="t.overlayLabel" role="img"></canvas>
+    </div>
+    @if (detection.cameraState() !== 'on') {
+      <p class="placeholder">{{ t.cameraOff }}</p>
+    }
+  </section>
+
+  <section class="controls" aria-label="{{ t.cameraOn }} / {{ t.cameraOff }}">
+    <p class="indicator" role="status" aria-live="polite" [class.live]="detection.cameraState() === 'on'">
+      <span class="dot" aria-hidden="true"></span>
+      @switch (detection.phase()) {
+        @case ('requesting') { {{ t.starting }} }
+        @case ('loading') { {{ t.loadingModels }} }
+        @case ('starting') { {{ t.starting }} }
+        @default { {{ detection.cameraState() === 'on' ? t.cameraOn : t.cameraOff }} }
+      }
+    </p>
+
+    @if (busy) {
+      <button type="button" class="danger stop" (click)="stop()">{{ t.stop }}</button>
+    } @else {
+      <button type="button" class="primary" (click)="start()">{{ t.start }}</button>
+    }
+    <p class="privacy">{{ t.privacyReminder }}</p>
+
+    @if (detection.phase() === 'denied') {
+      <div class="alert" role="alert">
+        <h2>{{ t.permissionDeniedTitle }}</h2>
+        <p>{{ t.permissionDeniedBody }}</p>
+        <button type="button" (click)="openSettings()">{{ t.openSettings }}</button>
+      </div>
+    }
+    @if (detection.phase() === 'error') {
+      <div class="alert" role="alert">
+        <h2>{{ t.errorTitle }}</h2>
+        <p>{{ detection.errorKind() === 'detector' ? t.errorDetector : t.errorCamera }}</p>
+      </div>
+    }
+  </section>
+
+  <section class="metrics" aria-labelledby="metrics-title">
+    <h2 id="metrics-title">{{ t.metrics }}</h2>
+    <dl>
+      <dt>{{ t.handNear }}</dt>
+      <dd [class.yes]="detection.metrics().handNearMouth">
+        {{ detection.metrics().handNearMouth ? '● ' + t.handNearYes : '○ ' + t.handNearNo }}
+      </dd>
+      <dt>{{ t.distance }} ({{ t.distanceHelp }})</dt>
+      <dd>{{ format(detection.metrics().distance) }}</dd>
+      <dt>{{ t.trend }}</dt>
+      <dd>
+        {{ t.trendValues[detection.metrics().trend] }}
+        @if (detection.metrics().slope !== null) {
+          ({{ format(detection.metrics().slope, 2) }})
+        }
+      </dd>
+      <dt>{{ t.dwell }}</dt>
+      <dd>{{ format(detection.metrics().dwellSeconds, 1) }} s</dd>
+      <dt>{{ t.mouthHeld }}</dt>
+      <dd>{{ detection.metrics().mouthHeld ? t.mouthHeldYes : t.mouthHeldNo }}</dd>
+      <dt>{{ t.confidence }}</dt>
+      <dd>{{ format(detection.metrics().confidence, 2) }}</dd>
+      <dt>{{ t.fps }}</dt>
+      <dd>{{ format(detection.fps(), 1) }}</dd>
+      <dt>{{ t.delegate }}</dt>
+      <dd>{{ detection.delegate() ?? t.none }}</dd>
+    </dl>
+
+    <div class="slider">
+      <label for="threshold">{{ t.threshold }}</label>
+      <input
+        id="threshold"
+        type="range"
+        min="0.2"
+        max="2"
+        step="0.05"
+        [value]="settings.threshold()"
+        (input)="onThreshold($event)"
+        aria-describedby="threshold-help"
+      />
+      <output for="threshold">{{ settings.threshold().toFixed(2) }}</output>
+      <p id="threshold-help" class="note">{{ t.thresholdHelp }}</p>
+    </div>
+  </section>
+</main>

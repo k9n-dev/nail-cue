@@ -1,0 +1,28 @@
+appId: de.nailcue.app # Platzhalter, vor Veröffentlichung prüfen
+productName: NailCue
+directories:
+  output: release
+  buildResources: assets
+files:
+  - dist/**
+  - package.json
+  - assets/icons/**
+asar: true
+icon: assets/icons/icon.png
+mac:
+  target:
+    - dir
+    - dmg
+  category: public.app-category.healthcare-fitness
+  identity: "-" # ad-hoc signiert, nur Eigengebrauch
+  hardenedRuntime: false
+  extendInfo:
+    NSCameraUsageDescription: >-
+      NailCue nutzt die Kamera, um lokal zu erkennen, ob sich eine Hand dem Mund nähert. Bilder werden nur im Arbeitsspeicher verarbeitet und nie gespeichert oder gesendet. / NailCue uses the camera to detect locally whether a hand moves towards the mouth. Frames stay in memory and are never saved or sent.
+win:
+  target:
+    - nsis
+linux:
+  target:
+    - AppImage
+  category: Utility

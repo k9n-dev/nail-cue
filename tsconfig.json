@@ -1,0 +1,9 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./core/tsconfig.json" },
+    { "path": "./electron/tsconfig.json" },
+    { "path": "./ui/tsconfig.app.json" },
+    { "path": "./ui/tsconfig.spec.json" }
+  ]
+}

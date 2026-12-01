@@ -1,0 +1,28 @@
+<main class="card">
+  <h1>{{ t.appName }}</h1>
+  <p class="tagline">{{ t.tagline }}</p>
+
+  @if (declined()) {
+    <section aria-labelledby="declined-title">
+      <h2 id="declined-title">{{ t.declinedTitle }}</h2>
+      <p>{{ t.declinedBody }}</p>
+      <button type="button" (click)="review()">{{ t.declinedReview }}</button>
+    </section>
+  } @else {
+    <section aria-labelledby="consent-title">
+      <h2 id="consent-title">{{ t.consentTitle }}</h2>
+      <p>{{ t.consentIntro }}</p>
+      <ul>
+        @for (point of t.consentPoints; track point) {
+          <li>{{ point }}</li>
+        }
+      </ul>
+      <p>{{ t.consentLimits }}</p>
+      <div class="actions">
+        <button type="button" class="primary" (click)="accept()">{{ t.consentAccept }}</button>
+        <button type="button" (click)="decline()">{{ t.consentDecline }}</button>
+      </div>
+    </section>
+  }
+  <p class="note">{{ t.experimental }}</p>
+</main>
