@@ -118,6 +118,12 @@ a:hover {
   text-decoration: none;
 }
 
+.brand img,
+.hero-icon {
+  /* The press-kit icon has no alpha channel: clip its white margin and corners to the rounded tile. */
+  clip-path: inset(3.5% round 22%);
+}
+
 .brand img {
   inline-size: 2rem;
   block-size: 2rem;
@@ -135,6 +141,7 @@ a:hover {
 .site-nav a {
   display: inline-block;
   padding-block: 0.5rem;
+  line-height: 1.5;
 }
 
 .hero {
@@ -179,8 +186,11 @@ h3 {
 }
 
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-block-size: 44px;
+  line-height: 1.5;
   padding: 0.65rem 1.25rem;
   border: 2px solid var(--accent);
   border-radius: 0.75rem;
@@ -247,8 +257,14 @@ pre:focus-visible {
   outline-offset: 2px;
 }
 
-li + li {
+/* Spacing for content lists only; inline lists (navigation, buttons) are aligned by their flex gap. */
+main li + li {
   margin-block-start: 0.35rem;
+}
+
+.site-nav li,
+.button-row li {
+  margin: 0;
 }
 
 .site-footer {
