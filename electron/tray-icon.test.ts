@@ -45,9 +45,31 @@ describe('renderTrayBitmap', () => {
     expect(colours).toEqual(new Set(['55,35,155', '255,255,255']));
   });
 
-  it('the filled disc has more coverage than the ring', () => {
+  it('the active badge adds coverage to the same fingertip', () => {
     expect(opaquePixels(renderTrayBitmap('on', 32, 'template'))).toBeGreaterThan(
       opaquePixels(renderTrayBitmap('off', 32, 'template')),
     );
+  });
+
+  it('draws the active dot (on) or pause bars (paused) top right, nothing there when off', () => {
+    const topRight = (state: TrayIconState): number => {
+      const size = 32;
+      const buf = renderTrayBitmap(state, size, 'template');
+      let n = 0;
+      for (let y = 0; y < size * 0.3; y++) {
+        for (let x = Math.ceil(size * 0.7); x < size; x++) if (buf[(y * size + x) * 4 + 3]! > 0) n++;
+      }
+      return n;
+    };
+    expect(topRight('on')).toBeGreaterThan(0);
+    expect(topRight('paused')).toBeGreaterThan(0);
+    expect(topRight('off')).toBe(0);
+  });
+
+  it('anti-aliases edges in template style (partial alpha present)', () => {
+    const buf = renderTrayBitmap('off', 32, 'template');
+    let partial = 0;
+    for (let i = 3; i < buf.length; i += 4) if (buf[i]! > 0 && buf[i]! < 255) partial++;
+    expect(partial).toBeGreaterThan(0);
   });
 });
