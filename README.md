@@ -26,7 +26,7 @@ NailCue ist ein sanfter Begleiter für mehr Bewusstheit beim Nägelkauen und Kni
 ## Erinnerungsstile
 
 - **Overlay (Standard):** kleines, rahmenloses Fenster, standardmäßig beim Mauszeiger (auf dem Bildschirm, auf dem der Zeiger gerade ist, an dessen Arbeitsbereich begrenzt; alternativ feste Ecke oben rechts), nimmt keinen Fokus, schließt sich nach 8 Sekunden oder per Button. Aussehen auf allen Systemen gleich, unabhängig von „Nicht stören“.
-- **Benachrichtigung:** Systembenachrichtigung (lautlos) für alle, die den Betriebssystem-Kanal und dessen Unterstützung für Hilfstechnik bevorzugen.
+- **Benachrichtigung:** Systembenachrichtigung (lautlos) für alle, die den Betriebssystem-Kanal und dessen Unterstützung für Hilfstechnik bevorzugen. Lehnt das Betriebssystem sie ab, erscheint der Hinweis stattdessen als Overlay, und die Einstellungen zeigen einen Hinweis mit Knopf zu den Mitteilungseinstellungen. Auf macOS wird das bei ad-hoc signierten Builds und im Dev-Modus beobachtet (`UNErrorDomain`-Fehler 1, „requestAuthorization not allowed“). Vermutlich hilft eine Signatur mit einem Apple-Development- oder Developer-ID-Zertifikat; das ist noch nicht geprüft.
 
 ## Datenschutz
 

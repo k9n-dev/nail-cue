@@ -12,6 +12,7 @@ import {
   type ReminderPreset,
   type ReminderStyle,
 } from '@nailcue/core';
+import type { NotificationStatus } from '../../../../electron/ipc-channels';
 import { Consent } from '../consent/consent';
 import { TEXTS, type Texts } from '../i18n';
 import { Privacy } from '../privacy/privacy';
@@ -45,6 +46,12 @@ export class Settings implements OnInit {
   protected readonly saveStatus = signal('');
   /** Inline notes for number fields whose entry was outside the allowed range. */
   protected readonly fieldNotes = signal<Record<NumberKey, string | null>>({ dwellSeconds: null, cooldownSeconds: null });
+  /** Whether the OS let the last system notification through (reported by main). */
+  protected readonly notificationStatus = signal<NotificationStatus>('unknown');
+  /** Only relevant while the user chose system notifications. */
+  protected readonly notificationsBlocked = computed(
+    () => this.notificationStatus() === 'blocked' && this.settings.settings().reminderStyle === 'notification',
+  );
   protected readonly thresholdRange = THRESHOLD_RANGE;
   protected readonly dwellRange = DWELL_SECONDS_RANGE;
   protected readonly cooldownRange = COOLDOWN_SECONDS_RANGE;
@@ -81,6 +88,7 @@ export class Settings implements OnInit {
 
   ngOnInit(): void {
     void this.monitoring.load();
+    void this.loadNotificationStatus();
     this.destroyRef.onDestroy(() => {
       if (this.saveTimer) clearTimeout(this.saveTimer);
     });
@@ -235,6 +243,18 @@ export class Settings implements OnInit {
 
   protected testReminder(): void {
     void window.nailcue?.testReminder();
+  }
+
+  private async loadNotificationStatus(): Promise<void> {
+    const api = window.nailcue?.notifications;
+    if (!api) return;
+    const unsubscribe = api.onStatus((s) => this.notificationStatus.set(s));
+    this.destroyRef.onDestroy(unsubscribe);
+    this.notificationStatus.set(await api.status());
+  }
+
+  protected openNotificationSettings(): void {
+    void window.nailcue?.notifications.openSystemSettings();
   }
 
   protected openSystemSettings(): void {

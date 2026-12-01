@@ -4,8 +4,9 @@
  */
 import type { CameraErrorKind, Language, NailCueSettings } from '@nailcue/core';
 import type { WindowRole } from './ipc-guard';
+import type { NotificationStatus } from './notification-status';
 
-export type { WindowRole };
+export type { NotificationStatus, WindowRole };
 
 /** Invoke channels (renderer -> main, request/response). */
 export const IPC = {
@@ -22,6 +23,8 @@ export const IPC = {
   overlayDismiss: 'overlay:dismiss',
   overlayReady: 'overlay:ready',
   appInfo: 'app:info',
+  notificationStatusGet: 'notifications:status',
+  notificationOpenSystemSettings: 'notifications:openSystemSettings',
 } as const;
 
 /** Push channels (main -> renderer). */
@@ -30,6 +33,7 @@ export const IPC_EVENTS = {
   monitoringStatus: 'monitoring:status',
   engineCommand: 'engine:command',
   overlayShow: 'overlay:show',
+  notificationStatus: 'notifications:statusChanged',
 } as const;
 
 /** Which window roles may use which channel. Enforced in main with isTrustedSender. */
@@ -47,6 +51,8 @@ export const CHANNEL_ROLES: Record<string, readonly WindowRole[]> = {
   [IPC.overlayDismiss]: ['overlay'],
   [IPC.overlayReady]: ['overlay'],
   [IPC.appInfo]: ['settings', 'debug', 'detector', 'overlay'],
+  [IPC.notificationStatusGet]: ['settings'],
+  [IPC.notificationOpenSystemSettings]: ['settings'],
 };
 
 export type MonitoringState = 'stopped' | 'starting' | 'running' | 'paused' | 'error';
@@ -109,6 +115,12 @@ export interface NailCueApi {
   };
   app: {
     info(): Promise<AppInfo>;
+  };
+  notifications: {
+    /** Whether the OS let the last system notification through. */
+    status(): Promise<NotificationStatus>;
+    onStatus(cb: (status: NotificationStatus) => void): Unsubscribe;
+    openSystemSettings(): Promise<void>;
   };
   openCameraSettings(): Promise<void>;
   openDebug(): Promise<void>;

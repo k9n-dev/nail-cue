@@ -1,7 +1,8 @@
-import { app, Notification } from 'electron';
+import { app, BrowserWindow, Notification } from 'electron';
 import { reminderText, resolveLanguage, type Language, type NailCueSettings, type OverlayPosition } from '@nailcue/core';
 import { IPC_EVENTS, type OverlayPayload } from './ipc-channels';
 import { mainTexts } from './main-texts';
+import { nextNotificationStatus, type NotificationOutcome, type NotificationStatus } from './notification-status';
 import { applyCaptureExclusion, createOverlayWindow, getWindow, positionOverlay } from './windows';
 
 interface OverlayRequest {
@@ -13,6 +14,7 @@ interface OverlayRequest {
 const OVERLAY_DURATION_MS = 8000;
 /** Extra time for the renderer's fade-out before the window is hidden. */
 const FADE_OUT_MS = 500;
+const NOTIFICATION_RELEASE_MS = 60_000;
 
 let overlayReady = false;
 let pending: OverlayRequest | null = null;
@@ -22,9 +24,51 @@ export function resolveUiLanguage(settings: Pick<NailCueSettings, 'language'>): 
   return resolveLanguage(settings.language, app.getLocale());
 }
 
-function showNotification(text: string, lang: Language): void {
-  if (!Notification.isSupported()) return;
-  new Notification({ title: mainTexts(lang).notificationTitle, body: text, silent: true }).show();
+let notificationStatus: NotificationStatus = 'unknown';
+/** Strong references, so a notification is not garbage collected before its events fire. */
+const liveNotifications = new Set<Notification>();
+
+export function getNotificationStatus(): NotificationStatus {
+  return notificationStatus;
+}
+
+function setNotificationStatus(outcome: NotificationOutcome): void {
+  const next = nextNotificationStatus(outcome);
+  if (next === notificationStatus) return;
+  notificationStatus = next;
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send(IPC_EVENTS.notificationStatus, next);
+  }
+}
+
+/**
+ * Tries a system notification. If the OS refuses it (e.g. macOS does not allow notifications for an
+ * ad-hoc signed app), the reminder is shown as overlay instead, so it is never lost silently.
+ * Every attempt is a real try, so enabling notifications in the OS settings takes effect right away.
+ */
+function showNotification(text: string, lang: Language, settings: NailCueSettings): void {
+  if (!Notification.isSupported()) {
+    setNotificationStatus('unsupported');
+    showOverlay(text, lang, settings);
+    return;
+  }
+  const n = new Notification({ title: mainTexts(lang).notificationTitle, body: text, silent: true });
+  liveNotifications.add(n);
+  const release = (): void => {
+    liveNotifications.delete(n);
+  };
+  n.once('show', () => setNotificationStatus('shown'));
+  n.once('failed', (_event, error) => {
+    console.log(`[main] notification failed, showing overlay instead: ${error}`);
+    release();
+    setNotificationStatus('failed');
+    showOverlay(text, lang, settings);
+  });
+  n.once('close', release);
+  n.once('click', release);
+  // Drop the reference eventually even if the OS never reports close.
+  setTimeout(release, NOTIFICATION_RELEASE_MS);
+  n.show();
 }
 
 function deliver(request: OverlayRequest): void {
@@ -81,6 +125,6 @@ export function overlayWindowClosed(): void {
 export function showReminder(settings: NailCueSettings): void {
   const lang = resolveUiLanguage(settings);
   const text = reminderText(settings, lang);
-  if (settings.reminderStyle === 'notification') showNotification(text, lang);
+  if (settings.reminderStyle === 'notification') showNotification(text, lang, settings);
   else showOverlay(text, lang, settings);
 }

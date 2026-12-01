@@ -210,6 +210,14 @@
                 <label for="style-notification">{{ t.styleNotification }}</label>
                 <p id="style-notification-help" class="help">{{ t.styleNotificationHelp }} {{ t.notificationLimits }}</p>
               </div>
+              @if (notificationsBlocked()) {
+                <div class="alert">
+                  <p id="notification-blocked">{{ t.notificationBlocked }}</p>
+                  <button type="button" aria-describedby="notification-blocked" (click)="openNotificationSettings()">
+                    {{ t.openNotificationSettings }}
+                  </button>
+                </div>
+              }
             </fieldset>
 
             <fieldset>

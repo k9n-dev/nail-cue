@@ -31,6 +31,14 @@ export async function requestCameraAccess(): Promise<OsCameraStatus> {
   return status;
 }
 
+export async function openNotificationSettings(): Promise<void> {
+  if (process.platform === 'darwin') {
+    await shell.openExternal('x-apple.systempreferences:com.apple.Notifications-Settings.extension');
+  } else if (process.platform === 'win32') {
+    await shell.openExternal('ms-settings:notifications');
+  }
+}
+
 export async function openCameraSettings(): Promise<void> {
   if (process.platform === 'darwin') {
     await shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Camera');

@@ -105,6 +105,8 @@ export interface Texts {
   captureLabel: string;
   captureHelp: string;
   notificationLimits: string;
+  notificationBlocked: string;
+  openNotificationSettings: string;
   previewLabel: string;
   testReminder: string;
   languageLabel: string;
@@ -230,6 +232,8 @@ const de: Texts = {
   captureLabel: 'Einblendfenster bei Bildschirmfreigabe ausblenden',
   captureHelp: 'Versucht, das Fenster aus Aufnahmen und Bildschirmfreigaben (z. B. Teams, Zoom) herauszuhalten. Das klappt nicht in jeder Konstellation, bitte einmal testen. Systembenachrichtigungen folgen den Einstellungen deines Betriebssystems und lassen sich nicht positionieren.',
   notificationLimits: 'Systembenachrichtigungen erscheinen dort, wo das Betriebssystem sie anzeigt.',
+  notificationBlocked: 'Das Betriebssystem lässt keine Systembenachrichtigungen von NailCue zu. Hinweise erscheinen deshalb als Einblendfenster. Erlaube Mitteilungen für NailCue in den Systemeinstellungen, dann klappt es beim nächsten Hinweis.',
+  openNotificationSettings: 'Mitteilungseinstellungen öffnen',
   previewLabel: 'Vorschau',
   testReminder: 'Hinweis testen',
   languageLabel: 'Sprache',
@@ -361,6 +365,8 @@ const en: Texts = {
   captureLabel: 'Hide the overlay during screen sharing',
   captureHelp: 'Tries to keep the window out of recordings and screen shares (for example Teams, Zoom). This does not work in every setup, so please test it once. System notifications follow your operating system settings and cannot be positioned.',
   notificationLimits: 'System notifications appear wherever the operating system shows them.',
+  notificationBlocked: 'The operating system does not allow system notifications from NailCue, so reminders appear as overlay instead. Allow notifications for NailCue in the system settings and the next reminder will use them.',
+  openNotificationSettings: 'Open notification settings',
   previewLabel: 'Preview',
   testReminder: 'Test reminder',
   languageLabel: 'Language',

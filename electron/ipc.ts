@@ -18,8 +18,8 @@ import {
   showDebug,
 } from './monitoring';
 import type { HostRole } from './monitoring-state';
-import { openCameraSettings } from './permissions';
-import { hideOverlay, overlayRendererReady, showReminder } from './reminders';
+import { openCameraSettings, openNotificationSettings } from './permissions';
+import { getNotificationStatus, hideOverlay, overlayRendererReady, showReminder } from './reminders';
 import { applyLaunchAtLogin, isLaunchAtLoginSupported, patchSettings, readSettings } from './settings-store';
 import { openSettingsWindow, roleRegistry } from './windows';
 
@@ -106,6 +106,8 @@ export function registerIpc(onSettingsChanged: SettingsChangeHandler): void {
     return runCommand(command as MonitoringCommand);
   });
   handle(IPC.cameraOpenSystemSettings, () => openCameraSettings());
+  handle(IPC.notificationStatusGet, () => getNotificationStatus());
+  handle(IPC.notificationOpenSystemSettings, () => openNotificationSettings());
   handle(IPC.windowOpenDebug, () => showDebug());
   handle(IPC.windowOpenSettings, () => {
     openSettingsWindow();

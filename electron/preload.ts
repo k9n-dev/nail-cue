@@ -24,6 +24,11 @@ const api: NailCueApi = {
   app: {
     info: () => ipcRenderer.invoke(IPC.appInfo),
   },
+  notifications: {
+    status: () => ipcRenderer.invoke(IPC.notificationStatusGet),
+    onStatus: (cb) => listen(IPC_EVENTS.notificationStatus, cb),
+    openSystemSettings: () => ipcRenderer.invoke(IPC.notificationOpenSystemSettings),
+  },
   openCameraSettings: () => ipcRenderer.invoke(IPC.cameraOpenSystemSettings),
   openDebug: () => ipcRenderer.invoke(IPC.windowOpenDebug),
   openSettings: () => ipcRenderer.invoke(IPC.windowOpenSettings),
