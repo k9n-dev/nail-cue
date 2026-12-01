@@ -7,7 +7,7 @@ Only the latest release receives security fixes.
 ## Reporting a vulnerability
 
 Please do not open a public issue. Use GitHub's private reporting instead:
-[Report a vulnerability](https://github.com/d-koppenhagen/nail-cue/security/advisories/new).
+[Report a vulnerability](https://github.com/k9n-dev/nail-cue/security/advisories/new).
 
 Include the affected version, your platform, steps to reproduce and the impact you see. You can expect an acknowledgement within a few days. NailCue is maintained by one person in their spare time, so fixes may take longer.
 

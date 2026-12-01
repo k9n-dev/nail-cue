@@ -2,13 +2,13 @@
 
 Maintainer guide. Everything here runs on GitHub; nothing is published until you push a tag.
 
-Source of truth for owner and repo: `repository` in `package.json` (`https://github.com/d-koppenhagen/nail-cue`). electron-builder, the app's update check (esbuild `define`), the workflows (`github.repository`) and `scripts/render-packaging.mjs` all derive from it.
+Source of truth for owner and repo: `repository` in `package.json` (`https://github.com/k9n-dev/nail-cue`). electron-builder, the app's update check (esbuild `define`), the workflows (`github.repository`) and `scripts/render-packaging.mjs` all derive from it.
 
 ## One-time setup
 
-1. **Create the repositories** (public): `d-koppenhagen/nail-cue`, `d-koppenhagen/homebrew-tap` (needs a `Casks/` folder, an initial commit is enough) and `d-koppenhagen/scoop-bucket` (needs a `bucket/` folder).
-2. **Packaging token** (`PACKAGING_REPO_TOKEN`): create one fine-grained personal access token with repository access to `homebrew-tap` and `scoop-bucket` only, permission "Contents: Read and write". Store it as an Actions secret named `PACKAGING_REPO_TOKEN` in `nail-cue`. Without it the `update-tap` and `update-scoop` jobs skip themselves with a notice, the release still works.
-3. **GitHub Pages**: Settings > Pages > Source: "GitHub Actions".
+1. **Create the repositories** (public): `k9n-dev/nail-cue`, `k9n-dev/homebrew-tap` (needs a `Casks/` folder, an initial commit is enough) and `k9n-dev/scoop-bucket` (needs a `bucket/` folder).
+2. **Packaging token** (`PACKAGING_REPO_TOKEN`): create one fine-grained personal access token with resource owner `k9n-dev`, repository access to `homebrew-tap` and `scoop-bucket` only, permission "Contents: Read and write" (the org may need to approve fine-grained tokens first: Org settings > Personal access tokens). Store it as an Actions secret named `PACKAGING_REPO_TOKEN` in `nail-cue` (or as an org secret limited to `nail-cue`). Without it the `update-tap` and `update-scoop` jobs skip themselves with a notice, the release still works.
+3. **GitHub Pages**: Settings > Pages > Source: "GitHub Actions". Custom domain `nailcue.k9n.dev`: add a DNS `CNAME` record `nailcue` → `k9n-dev.github.io`, then set the domain in Settings > Pages (or `gh api -X PUT repos/k9n-dev/nail-cue/pages -f cname=nailcue.k9n.dev`) and enable "Enforce HTTPS" once the certificate is issued. Recommended: verify `k9n.dev` for the org (Org settings > Pages > Verified domains) to prevent domain takeover.
 4. **winget** (optional, later): secret `WINGET_TOKEN` (classic PAT with `public_repo`, needed to open pull requests from your fork of `microsoft/winget-pkgs`) and repository variable `WINGET_ENABLED=true`. Until the variable is set the workflow does nothing.
 5. **Decide the open items** below (cask quarantine switch, appId, maintainer email, trademark check).
 
@@ -90,9 +90,9 @@ Submitting opens a pull request on `microsoft/winget-pkgs`, so it never happens 
 
 - [ ] Release page has the six versioned installers, version-less copies, `latest.yml`, `latest-mac.yml`, `latest-linux.yml`, `.blockmap` files and `SHA256SUMS`; the hashes match the downloads.
 - [ ] macOS (arm64 and Intel if available): dmg opens, app starts after the Gatekeeper steps, tray icon appears, camera permission prompt works.
-- [ ] `brew install --cask d-koppenhagen/tap/nailcue` works on a clean machine; `brew upgrade` picks up the next release.
+- [ ] `brew install --cask k9n-dev/tap/nailcue` works on a clean machine; `brew upgrade` picks up the next release.
 - [ ] Windows x64 (and arm64 if available): installer runs after SmartScreen, tray icon appears. After a second release the in-app update downloads and installs on quit.
 - [ ] Linux: AppImage starts and auto updates after a second release; `.deb` installs with `sudo apt install ./NailCue-*.deb`.
-- [ ] `scoop bucket add d-koppenhagen https://github.com/d-koppenhagen/scoop-bucket && scoop install nailcue` works on x64 (the 7-Zip based extraction in the manifest is untested).
+- [ ] `scoop bucket add k9n-dev https://github.com/k9n-dev/scoop-bucket && scoop install nailcue` works on x64 (the 7-Zip based extraction in the manifest is untested).
 - [ ] GitHub Pages deploys and the download links on the site resolve.
 - [ ] Update check: status in Settings shows "up to date" / "available" as expected.

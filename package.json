@@ -7,11 +7,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/d-koppenhagen/nail-cue.git"
+    "url": "https://github.com/k9n-dev/nail-cue.git"
   },
-  "homepage": "https://github.com/d-koppenhagen/nail-cue#readme",
+  "homepage": "https://nailcue.k9n.dev",
   "bugs": {
-    "url": "https://github.com/d-koppenhagen/nail-cue/issues"
+    "url": "https://github.com/k9n-dev/nail-cue/issues"
   },
   "keywords": [
     "habit",

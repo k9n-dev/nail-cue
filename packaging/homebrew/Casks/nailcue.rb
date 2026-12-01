@@ -1,5 +1,5 @@
 # Template: scripts/render-packaging.mjs fills {{VERSION}}, {{REPO}} and the hashes on each release.
-# The rendered file belongs into the tap repo (d-koppenhagen/homebrew-tap, Casks/nailcue.rb).
+# The rendered file belongs into the tap repo (k9n-dev/homebrew-tap, Casks/nailcue.rb).
 cask "nailcue" do
   # ---------------------------------------------------------------------------
   # Quarantine switch (one line). NailCue is only ad-hoc signed, not notarized.

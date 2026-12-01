@@ -3,7 +3,7 @@ PackageIdentifier: NailCue.NailCue
 PackageVersion: {{VERSION}}
 PackageLocale: en-US
 Publisher: Danny Koppenhagen
-PublisherUrl: https://github.com/d-koppenhagen
+PublisherUrl: https://k9n.dev
 PublisherSupportUrl: https://github.com/{{REPO}}/issues
 PackageName: NailCue
 PackageUrl: https://github.com/{{REPO}}

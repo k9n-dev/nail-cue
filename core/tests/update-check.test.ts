@@ -9,7 +9,7 @@ import {
   releasesUrlPrefix,
 } from '../src/update-check';
 
-const REPO = 'https://github.com/d-koppenhagen/nail-cue.git';
+const REPO = 'https://github.com/k9n-dev/nail-cue.git';
 
 describe('parseVersion', () => {
   it('parses plain, v-prefixed, prerelease and build versions', () => {
@@ -87,7 +87,7 @@ describe('decideUpdateMode', () => {
 
 describe('latestReleaseApiUrl', () => {
   it('maps a GitHub repo URL to the API URL', () => {
-    expect(latestReleaseApiUrl(REPO)).toBe('https://api.github.com/repos/d-koppenhagen/nail-cue/releases/latest');
+    expect(latestReleaseApiUrl(REPO)).toBe('https://api.github.com/repos/k9n-dev/nail-cue/releases/latest');
     expect(latestReleaseApiUrl('https://github.com/a/b')).toBe('https://api.github.com/repos/a/b/releases/latest');
   });
 
@@ -99,17 +99,17 @@ describe('latestReleaseApiUrl', () => {
 });
 
 describe('parseLatestRelease', () => {
-  const good = { tag_name: 'v0.2.0', html_url: 'https://github.com/d-koppenhagen/nail-cue/releases/tag/v0.2.0' };
+  const good = { tag_name: 'v0.2.0', html_url: 'https://github.com/k9n-dev/nail-cue/releases/tag/v0.2.0' };
 
   it('derives the releases prefix from the repo URL', () => {
-    expect(releasesUrlPrefix(REPO)).toBe('https://github.com/d-koppenhagen/nail-cue/releases/');
-    expect(releasesUrlPrefix('https://github.com/d-koppenhagen/nail-cue/')).toBe('https://github.com/d-koppenhagen/nail-cue/releases/');
+    expect(releasesUrlPrefix(REPO)).toBe('https://github.com/k9n-dev/nail-cue/releases/');
+    expect(releasesUrlPrefix('https://github.com/k9n-dev/nail-cue/')).toBe('https://github.com/k9n-dev/nail-cue/releases/');
   });
 
   it('accepts a valid release', () => {
     expect(parseLatestRelease(good, REPO)).toEqual({
       version: '0.2.0',
-      url: 'https://github.com/d-koppenhagen/nail-cue/releases/tag/v0.2.0',
+      url: 'https://github.com/k9n-dev/nail-cue/releases/tag/v0.2.0',
     });
   });
 
@@ -127,13 +127,13 @@ describe('parseLatestRelease', () => {
 
   it('rejects URLs outside the configured repository', () => {
     for (const html_url of [
-      'https://evil.example/d-koppenhagen/nail-cue/releases/tag/v0.2.0',
+      'https://evil.example/k9n-dev/nail-cue/releases/tag/v0.2.0',
       'https://github.com/other/nail-cue/releases/tag/v0.2.0',
-      'https://github.com/d-koppenhagen/nail-cue-evil/releases/tag/v0.2.0',
-      'http://github.com/d-koppenhagen/nail-cue/releases/tag/v0.2.0',
+      'https://github.com/k9n-dev/nail-cue-evil/releases/tag/v0.2.0',
+      'http://github.com/k9n-dev/nail-cue/releases/tag/v0.2.0',
       'javascript:alert(1)',
-      'https://github.com/d-koppenhagen/nail-cue/releases/tag/v0.2.0 \n',
-      `https://github.com/d-koppenhagen/nail-cue/releases/${'a'.repeat(400)}`,
+      'https://github.com/k9n-dev/nail-cue/releases/tag/v0.2.0 \n',
+      `https://github.com/k9n-dev/nail-cue/releases/${'a'.repeat(400)}`,
     ]) {
       expect(parseLatestRelease({ ...good, html_url }, REPO)).toBeNull();
     }

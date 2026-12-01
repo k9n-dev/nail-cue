@@ -2,7 +2,7 @@
 
 *Catch the habit. Break the cycle.*
 
-[English](README.md) | **Deutsch**
+[English](README.md) | **Deutsch** · Website: [nailcue.k9n.dev](https://nailcue.k9n.dev)
 
 NailCue ist ein sanfter Begleiter für mehr Bewusstheit beim Nägelkauen und Knibbeln. Die App nutzt mit deiner Zustimmung die Kamera, um lokal zu erkennen, ob sich eine Hand dem Mund nähert, und zeigt dann eine dezente, schließbare Erinnerung. Sie ist ein Hilfsmittel zur Selbstwahrnehmung, kein Medizinprodukt.
 
@@ -10,14 +10,14 @@ NailCue läuft als Tray-App im Hintergrund. Einstellungen, Datenschutz-Seite und
 
 ## Installation
 
-Fertige Pakete gibt es auf der [Releases-Seite](https://github.com/d-koppenhagen/nail-cue/releases/latest). Die Pakete sind nicht von Apple oder Microsoft signiert (ein Entwicklerzertifikat kostet Geld, NailCue ist ein freies Projekt). Beim ersten Start warnt das Betriebssystem deshalb. Die Schritte unten sind dafür gedacht.
+Fertige Pakete gibt es auf der [Releases-Seite](https://github.com/k9n-dev/nail-cue/releases/latest). Die Pakete sind nicht von Apple oder Microsoft signiert (ein Entwicklerzertifikat kostet Geld, NailCue ist ein freies Projekt). Beim ersten Start warnt das Betriebssystem deshalb. Die Schritte unten sind dafür gedacht.
 
 ### macOS (Apple Silicon und Intel, macOS 13 oder neuer)
 
 Homebrew:
 
 ```bash
-brew install --cask d-koppenhagen/tap/nailcue
+brew install --cask k9n-dev/tap/nailcue
 ```
 
 Der Cask entfernt nach der Installation die Quarantäne-Markierung von NailCue, die Gatekeeper-Schritte entfallen also. Der Preis: Die Gatekeeper-Prüfung wird für diese eine App übersprungen, du vertraust also Tap und Release. Wer das nicht möchte, entfernt den `postflight`-Block aus dem Cask (oder installiert manuell) und folgt den Schritten unten.
@@ -41,7 +41,7 @@ Die App ist ad-hoc signiert, aber nicht notarisiert. macOS kann beim ersten Öff
 Scoop:
 
 ```powershell
-scoop bucket add d-koppenhagen https://github.com/d-koppenhagen/scoop-bucket
+scoop bucket add k9n-dev https://github.com/k9n-dev/scoop-bucket
 scoop install nailcue
 ```
 

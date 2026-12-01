@@ -2,7 +2,7 @@
 
 *Catch the habit. Break the cycle.*
 
-**English** | [Deutsch](README.de.md)
+**English** | [Deutsch](README.de.md) · Website: [nailcue.k9n.dev](https://nailcue.k9n.dev)
 
 NailCue is a gentle tray app for more awareness of nail biting and picking. With your consent it uses the camera to detect locally whether a hand moves towards the mouth, and then shows a discreet, dismissible reminder. It is a self-awareness aid, not a medical device.
 
@@ -10,14 +10,14 @@ Detection is an uncalibrated heuristic. See [Limitations](#limitations).
 
 ## Install
 
-Ready-made packages are on the [Releases page](https://github.com/d-koppenhagen/nail-cue/releases/latest). They are not signed by Apple or Microsoft (a developer certificate costs money and NailCue is a free project), so your OS warns you on first launch. The steps below cover that.
+Ready-made packages are on the [Releases page](https://github.com/k9n-dev/nail-cue/releases/latest). They are not signed by Apple or Microsoft (a developer certificate costs money and NailCue is a free project), so your OS warns you on first launch. The steps below cover that.
 
 ### macOS (Apple Silicon and Intel, macOS 13 or newer)
 
 Homebrew:
 
 ```bash
-brew install --cask d-koppenhagen/tap/nailcue
+brew install --cask k9n-dev/tap/nailcue
 ```
 
 The cask removes the quarantine flag from NailCue after installing, so no Gatekeeper steps are needed. The tradeoff: Gatekeeper's check is skipped for this one app, so you trust the tap and the release. If you prefer not to, delete the `postflight` block from the cask (or install manually) and follow the steps below.
@@ -41,7 +41,7 @@ The app is ad-hoc signed but not notarized. On first launch macOS may say the ap
 Scoop:
 
 ```powershell
-scoop bucket add d-koppenhagen https://github.com/d-koppenhagen/scoop-bucket
+scoop bucket add k9n-dev https://github.com/k9n-dev/scoop-bucket
 scoop install nailcue
 ```
 

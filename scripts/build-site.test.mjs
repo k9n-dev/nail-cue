@@ -8,7 +8,7 @@ const values = buildValues({ repo: 'o/r', version: '1.2.3' });
 
 describe('site build', () => {
   it('derives owner/repo', () => {
-    expect(repoFromUrl('https://github.com/d-koppenhagen/nail-cue.git')).toBe('d-koppenhagen/nail-cue');
+    expect(repoFromUrl('https://github.com/k9n-dev/nail-cue.git')).toBe('k9n-dev/nail-cue');
     expect(() => repoFromUrl('https://example.com/x/y')).toThrow();
   });
 

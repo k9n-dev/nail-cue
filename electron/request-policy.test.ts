@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { isRequestAllowed } from './request-policy';
 
 const GITHUB = [
-  'https://api.github.com/repos/d-koppenhagen/nail-cue/releases/latest',
-  'https://github.com/d-koppenhagen/nail-cue/releases/download/v1.0.0/latest.yml',
+  'https://api.github.com/repos/k9n-dev/nail-cue/releases/latest',
+  'https://github.com/k9n-dev/nail-cue/releases/download/v1.0.0/latest.yml',
   'https://objects.githubusercontent.com/github-production-release-asset/1',
   'https://release-assets.githubusercontent.com/github-production-release-asset/2',
 ];

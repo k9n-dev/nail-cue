@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/d-koppenhagen/nail-cue/security/advisories/new
+    url: https://github.com/k9n-dev/nail-cue/security/advisories/new
     about: Please report security problems privately, not as a public issue.
