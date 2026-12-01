@@ -1,4 +1,4 @@
-// Builds the GitHub Pages site: copies site/ to _site/, fills {{REPO_URL}} {{REPO}} {{VERSION}} in HTML,
+// Builds the GitHub Pages site: copies site/ to _site/, fills {{REPO_URL}} {{REPO}} {{VERSION}} {{SITE_URL}} in HTML,
 // writes .nojekyll. Fails if any placeholder is unknown or left over. No network access.
 // Usage: node scripts/build-site.mjs   (repo: GITHUB_REPOSITORY env, else package.json "repository")
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -14,11 +14,17 @@ export function repoFromUrl(url) {
   return match[1];
 }
 
-/** Values for the site placeholders. */
-export function buildValues({ repo, version }) {
+/**
+ * Values for the site placeholders. SITE_URL is the absolute site origin without trailing slash
+ * (from package.json "homepage"), needed for absolute Open Graph URLs. Defaults to GitHub Pages.
+ */
+export function buildValues({ repo, version, siteUrl }) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error(`Not an owner/repo value: ${repo}`);
   if (!/^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(version)) throw new Error(`Not a version: ${version}`);
-  return { REPO: repo, REPO_URL: `https://github.com/${repo}`, VERSION: version };
+  const [owner, name] = repo.split('/');
+  const site = (siteUrl ?? `https://${owner}.github.io/${name}`).replace(/\/+$/, '');
+  if (!/^https:\/\/[\w.-]+(?:\/[\w.-]+)*$/.test(site)) throw new Error(`Not an https site url: ${site}`);
+  return { REPO: repo, REPO_URL: `https://github.com/${repo}`, VERSION: version, SITE_URL: site };
 }
 
 /** Replaces {{KEY}}; an unknown key is an error, and no placeholder may remain afterwards. */
@@ -54,7 +60,7 @@ export function buildSite({ siteDir, outDir, values }) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const repo = process.env.GITHUB_REPOSITORY || repoFromUrl(pkg.repository.url);
-  const values = buildValues({ repo, version: pkg.version });
+  const values = buildValues({ repo, version: pkg.version, siteUrl: pkg.homepage });
   buildSite({ siteDir: join(root, 'site'), outDir: join(root, '_site'), values });
   console.log(`Built _site/ for ${repo} v${pkg.version}`);
 }
