@@ -42,6 +42,9 @@
     "test": "vitest run",
     "start": "electron .",
     "dev": "pnpm run models && pnpm run assets:mediapipe && concurrently -k -n ui,electron,app -c magenta,blue,green \"ng build --watch --configuration development\" \"node scripts/build-electron.mjs --watch\" \"wait-on dist/ui/browser/index.html dist/electron/main.cjs dist/electron/preload.cjs && cross-env NAILCUE_DEV=1 electron .\"",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release:tag": "changeset git-tag",
     "package": "pnpm run build && electron-builder --mac dir",
     "package:dmg": "pnpm run build && electron-builder --mac dmg",
     "package:all": "pnpm run build && electron-builder --mac --win --linux"
@@ -55,6 +58,7 @@
     "@angular/core": "22.3.0",
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
+    "@changesets/cli": "3.1.0",
     "@eslint/js": "10.0.1",
     "@mediapipe/tasks-vision": "1.2.3",
     "@types/node": "24.19.4",

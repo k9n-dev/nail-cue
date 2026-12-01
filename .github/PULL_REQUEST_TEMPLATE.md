@@ -9,3 +9,4 @@
 - [ ] No new network access from app windows; camera frames are never stored or sent
 - [ ] UI texts exist in German and English
 - [ ] Docs updated if behaviour changed
+- [ ] Changeset added (`pnpm changeset`, or `pnpm changeset --empty` if users notice nothing)

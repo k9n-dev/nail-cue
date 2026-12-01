@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ matrix.os }}
+    name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -63,3 +63,31 @@ jobs:
       - run: pnpm test
 
       - run: pnpm build
+
+  # Hint only, never a required check: warns when a pull request has no changeset (see CONTRIBUTING.md).
+  changeset-reminder:
+    name: Changeset reminder
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look for a changeset
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # The Version Packages PR consumes changesets, so it has none.
+          if [ "$HEAD_REF" = "changeset-release/main" ]; then
+            echo "Version Packages PR, nothing to check"
+            exit 0
+          fi
+          if git diff --name-only --diff-filter=A "origin/$BASE_REF...HEAD" | grep -E '^\.changeset/.+\.md$' | grep -vq '^\.changeset/README\.md$'; then
+            echo "Changeset found"
+          else
+            echo "::warning title=No changeset::This pull request has no changeset. If it changes the app for users, run 'pnpm changeset'. For docs, CI or refactoring only, run 'pnpm changeset --empty' or ignore this hint."
+          fi

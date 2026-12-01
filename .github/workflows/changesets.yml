@@ -1,0 +1,99 @@
+name: Changesets
+
+# Release automation, see docs/RELEASING.md.
+#   1. Changesets on main  -> this workflow opens or updates the "Version Packages" PR (bumps package.json, writes CHANGELOG.md).
+#   2. That PR is merged   -> this workflow tags v<version> (only when the repository variable RELEASE_AUTOMATION is "true")
+#                             and calls release.yml, which builds and publishes the GitHub Release.
+# Tags and PRs created with the default GITHUB_TOKEN do not start other workflows. Therefore release.yml is called
+# directly (workflow_call) instead of waiting for the tag push. With the optional CHANGESETS_TOKEN (PAT) the tag push
+# does start release.yml, so the direct call is skipped to avoid a second release run.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changesets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version PR and tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      tag: ${{ steps.tag.outputs.tag }}
+      tag_starts_release: ${{ steps.token.outputs.pat }}
+    steps:
+      # Full history and tags: `changeset git-tag` skips versions whose tag already exists.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Secrets cannot be used in expressions of `if`, so the check goes through an env var.
+      - name: Choose token
+        id: token
+        env:
+          CHANGESETS_PAT: ${{ secrets.CHANGESETS_TOKEN }}
+          RELEASE_AUTOMATION: ${{ vars.RELEASE_AUTOMATION }}
+        run: |
+          if [ -n "$CHANGESETS_PAT" ]; then
+            echo "pat=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::CHANGESETS_TOKEN is set: CI runs on the Version PR and the tag push starts release.yml"
+          else
+            echo "pat=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CHANGESETS_TOKEN not set: using GITHUB_TOKEN, CI does not run on the Version PR (see docs/RELEASING.md)"
+          fi
+          if [ "$RELEASE_AUTOMATION" != "true" ]; then
+            echo "::notice::Repository variable RELEASE_AUTOMATION is not 'true': the Version PR is maintained, but no tag or release is created"
+          fi
+
+      - name: Version PR or tag
+        id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+          version-script: pnpm version-packages
+          # Empty (nothing is tagged) until RELEASE_AUTOMATION is "true". The first release is cut by hand.
+          publish-script: ${{ vars.RELEASE_AUTOMATION == 'true' && 'pnpm release:tag' || '' }}
+          # release.yml creates the GitHub Release (with the installers). The action must not create a second one.
+          create-github-releases: false
+          push-git-tags: true
+          commit-message: 'chore: version packages'
+          pr-title: 'chore: version packages'
+
+      - name: Read tag
+        id: tag
+        if: steps.changesets.outputs.published == 'true'
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Release ${{ needs.version.outputs.tag }}
+    needs: version
+    # With CHANGESETS_TOKEN the tag push starts release.yml itself.
+    if: needs.version.outputs.published == 'true' && needs.version.outputs.tag_starts_release != 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+    # Upper bound for the jobs inside release.yml: GitHub Release (contents) and the site redeploy (actions).
+    permissions:
+      contents: write
+      actions: write
+    secrets:
+      PACKAGING_REPO_TOKEN: ${{ secrets.PACKAGING_REPO_TOKEN }}
