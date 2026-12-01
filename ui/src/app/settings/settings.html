@@ -18,6 +18,13 @@
             </li>
           </ul>
         </nav>
+        <!-- Display only (reset lives in the settings). Not a live region: no announcement per reminder.
+             Screen readers get one full sentence; the big number and caption are visual only. -->
+        <p class="side-counter">
+          <span class="visually-hidden">{{ counterText() }}</span>
+          <span class="side-counter-value" aria-hidden="true">{{ counterBig().value }}</span>
+          <span class="side-counter-caption" aria-hidden="true">{{ counterBig().caption }}</span>
+        </p>
         <!-- One polite status region for all saves. Always present, so the text change is announced. -->
         <p class="save-status" role="status">{{ saveStatus() }}</p>
       </header>

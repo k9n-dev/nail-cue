@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import {
   COOLDOWN_SECONDS_RANGE,
+  counterDisplay,
   counterSummary,
   CUSTOM_WORDING_MAX_LENGTH,
   DWELL_SECONDS_RANGE,
@@ -57,6 +58,7 @@ export class Settings implements OnInit {
   );
   /** Mirror of the counter kept in main. Shown as plain text, deliberately not a live region. */
   protected readonly counter = signal<ReminderCounter>(EMPTY_COUNTER);
+  protected readonly counterBig = computed(() => counterDisplay(this.counter(), this.settings.language()));
   protected readonly confirmingReset = signal(false);
   protected readonly counterText = computed(() => counterSummary(this.counter(), this.settings.language()));
   protected readonly thresholdRange = THRESHOLD_RANGE;

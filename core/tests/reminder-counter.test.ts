@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  counterDisplay,
   counterSummary,
   countsTowardsCounter,
   EMPTY_COUNTER,
@@ -145,5 +146,33 @@ describe('counterSummary', () => {
 
   it('omits the date when it is unknown', () => {
     expect(counterSummary({ total: 5, since: null }, 'de', now)).toBe('5 Erinnerungen');
+  });
+});
+
+describe('counterDisplay', () => {
+  const now = day(2026, 12, 20);
+
+  it('shows 0 with a neutral caption when nothing was counted', () => {
+    expect(counterDisplay(EMPTY_COUNTER, 'de', now)).toEqual({ value: '0', caption: 'noch keine Erinnerungen' });
+    expect(counterDisplay(EMPTY_COUNTER, 'en', now)).toEqual({ value: '0', caption: 'no reminders yet' });
+  });
+
+  it('formats number and caption per locale', () => {
+    const de = counterDisplay({ total: 1234, since: '2026-12-03' }, 'de', now);
+    expect(de.value).toBe('1.234');
+    expect(de.caption).toMatch(/^Erinnerungen seit 3\. Dez/);
+    const en = counterDisplay({ total: 1234, since: '2026-12-03' }, 'en', now);
+    expect(en.value).toBe('1,234');
+    expect(en.caption).toMatch(/^reminders since Dec 3/);
+  });
+
+  it('uses the singular, adds the year for earlier years and copes with a missing date', () => {
+    expect(counterDisplay({ total: 1, since: '2025-12-03' }, 'en', now).caption).toMatch(/^reminder since .*2025/);
+    expect(counterDisplay({ total: 5, since: null }, 'de', now).caption).toBe('Erinnerungen');
+    expect(counterDisplay({ total: 1, since: null }, 'en', now).caption).toBe('reminder');
+  });
+
+  it('repairs invalid input instead of showing garbage', () => {
+    expect(counterDisplay({ total: -4, since: 'x' }, 'en', now).value).toBe('0');
   });
 });

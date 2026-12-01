@@ -101,6 +101,37 @@ export function formatCounterDate(since: string | null, lang: Language, now: Dat
   }).format(date);
 }
 
+const CAPTION_TEXTS: Record<Language, { none: string; one: string; many: string }> = {
+  de: { none: 'noch keine Erinnerungen', one: 'Erinnerung seit {date}', many: 'Erinnerungen seit {date}' },
+  en: { none: 'no reminders yet', one: 'reminder since {date}', many: 'reminders since {date}' },
+};
+
+const CAPTION_NO_DATE: Record<Language, { one: string; many: string }> = {
+  de: { one: 'Erinnerung', many: 'Erinnerungen' },
+  en: { one: 'reminder', many: 'reminders' },
+};
+
+/**
+ * Big number plus a one-line caption for the sidebar, e.g. "1.234" / "Erinnerungen seit 3. Dez.".
+ * Both parts together say the same as `counterSummary`.
+ */
+export function counterDisplay(
+  counter: ReminderCounter,
+  lang: Language,
+  now: Date = new Date(),
+): { value: string; caption: string } {
+  const { total, since } = sanitizeReminderCounter(counter);
+  const value = new Intl.NumberFormat(lang).format(total);
+  if (total === 0) return { value, caption: CAPTION_TEXTS[lang].none };
+  const date = formatCounterDate(since, lang, now);
+  const caption = date
+    ? (total === 1 ? CAPTION_TEXTS[lang].one : CAPTION_TEXTS[lang].many).replace('{date}', date)
+    : total === 1
+      ? CAPTION_NO_DATE[lang].one
+      : CAPTION_NO_DATE[lang].many;
+  return { value, caption };
+}
+
 /** One line for the tray and the settings window, e.g. "12 Erinnerungen seit 3. Dez.". */
 export function counterSummary(counter: ReminderCounter, lang: Language, now: Date = new Date()): string {
   const { total, since } = sanitizeReminderCounter(counter);
