@@ -80,7 +80,7 @@
                   (input)="onThresholdInput($event)"
                   (change)="onThresholdChange($event)"
                 />
-                <output for="threshold" class="readout">{{ thresholdShown().toFixed(2) }}</output>
+                <output for="threshold" class="readout">{{ thresholdText() }}</output>
               </div>
             </div>
             <div class="row">
@@ -103,7 +103,6 @@
                   [max]="dwellRange.max"
                   [step]="dwellRange.step"
                   [value]="current().dwellSeconds"
-                  [attr.aria-invalid]="fieldNotes().dwellSeconds ? 'true' : null"
                   [attr.aria-describedby]="fieldNotes().dwellSeconds ? 'dwell-help dwell-note' : 'dwell-help'"
                   (input)="clearNote('dwellSeconds')"
                   (change)="onNumberChange('dwellSeconds', $event)"
@@ -130,7 +129,6 @@
                   [max]="cooldownRange.max"
                   [step]="cooldownRange.step"
                   [value]="current().cooldownSeconds"
-                  [attr.aria-invalid]="fieldNotes().cooldownSeconds ? 'true' : null"
                   [attr.aria-describedby]="fieldNotes().cooldownSeconds ? 'cooldown-help cooldown-note' : 'cooldown-help'"
                   (input)="clearNote('cooldownSeconds')"
                   (change)="onNumberChange('cooldownSeconds', $event)"

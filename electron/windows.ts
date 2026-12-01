@@ -1,4 +1,4 @@
-import { BrowserWindow, screen, type WebPreferences } from 'electron';
+import { BrowserWindow, nativeTheme, screen, type WebPreferences } from 'electron';
 import { placeOverlay, type OverlayPosition } from '@nailcue/core';
 import { join } from 'node:path';
 import type { WindowRole } from './ipc-guard';
@@ -11,6 +11,12 @@ const windows = new Map<WindowRole, BrowserWindow>();
 const closedListeners: Array<(role: WindowRole) => void> = [];
 
 const OVERLAY_SIZE = { width: 440, height: 150 };
+
+/** Matches `--nc-canvas` in ui/src/styles.scss, so a window does not flash the wrong theme while loading. */
+const CANVAS = { light: '#fdfcff', dark: '#17132b' } as const;
+function windowBackground(): string {
+  return nativeTheme.shouldUseDarkColors ? CANVAS.dark : CANVAS.light;
+}
 
 /** Shared hardened web preferences for every window. */
 function webPreferences(extra: WebPreferences = {}): WebPreferences {
@@ -88,7 +94,7 @@ export function openSettingsWindow(): BrowserWindow {
     minWidth: 520,
     minHeight: 480,
     title: 'NailCue',
-    backgroundColor: '#F1EBFF',
+    backgroundColor: windowBackground(),
     icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
   });
 }
@@ -106,7 +112,7 @@ export function openDebugWindow(): { window: BrowserWindow; created: boolean } {
     minWidth: 720,
     minHeight: 560,
     title: 'NailCue – Debug',
-    backgroundColor: '#F1EBFF',
+    backgroundColor: windowBackground(),
     icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
     // Keep detection running when the window is covered.
     webPreferences: { backgroundThrottling: false },

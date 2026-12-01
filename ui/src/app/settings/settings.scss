@@ -122,8 +122,24 @@ nav ul {
     content: '✓ ';
   }
 
+  // In the stacked layout the sidebar scrolls away, so the note floats at the bottom edge instead.
+  // The region stays in the DOM while empty (needed for announcements) and is only drawn with text.
   @media (max-width: 46rem) {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 1;
+    min-block-size: 0;
     margin: 0;
+    padding: 0;
+
+    &:not(:empty) {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--nc-edge);
+      border-radius: 0.375rem;
+      background: var(--nc-canvas);
+      color: var(--nc-ink);
+    }
   }
 }
 

@@ -63,6 +63,12 @@ export class Settings implements OnInit {
     const s = this.settings.settings();
     return reminderText({ reminderPreset: s.reminderPreset, customWording: this.customShown() }, this.settings.language());
   });
+  /** Locale-aware readout ("0,25" in German, "0.25" in English), matching the number inputs. */
+  protected readonly thresholdText = computed(() =>
+    new Intl.NumberFormat(this.settings.language(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      this.thresholdShown(),
+    ),
+  );
   protected readonly customLength = computed(() => Array.from(this.customShown()).length);
   protected readonly overnight = computed(() => {
     const q = this.settings.settings().quietHours;
