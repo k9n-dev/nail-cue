@@ -1,0 +1,15 @@
+FOR IMMEDIATE RELEASE — DRAFT
+
+Meet NailCue: a gentle reminder to pause the nail-biting habit
+
+NailCue is a macOS app concept designed to help people notice nail biting and picking in the moment. Using the Mac camera, the app aims to recognise possible habit-related gestures and offer a discreet on-screen nudge.
+
+Rather than shaming or interrupting, NailCue is built around awareness, user control and small steps toward healthier habits.
+
+Tagline: Catch the habit. Break the cycle.
+
+Availability: To be announced.
+Website: To be announced.
+Press contact: To be added.
+
+Note: This is launch copy for a planned product. Do not claim features, privacy guarantees or detection accuracy until verified in the shipping build.

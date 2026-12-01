@@ -1,0 +1,31 @@
+NAILCUE — STORE-EINTRAG (ENTWURF)
+
+App-Name
+NailCue
+
+Untertitel
+Catch the habit. Break the cycle.
+
+Kurzbeschreibung
+Ein sanfter Hinweis, wenn du an deinen Nägeln kaust oder knibbelst.
+
+Beschreibung
+NailCue hilft dir, Nägelkauen und Knibbeln bewusster wahrzunehmen. Erkennt die App über die Mac-Kamera eine mögliche Hand-zum-Mund-Bewegung oder eine typische Geste in Richtung Nägel, kann sie dich dezent auf dem Bildschirm erinnern. So entsteht ein kurzer Moment zum Innehalten.
+
+BEWUSSTHEIT STATT DRUCK
+• Dezente Hinweise direkt auf dem Bildschirm
+• Einstellbare Erkennungsempfindlichkeit
+• Anpassbare Häufigkeit und Ruhezeiten
+• Optional lokale Einblicke in deine Gewohnheiten
+• Eine ruhige, unaufdringliche Benutzererfahrung
+
+DATENSCHUTZ VON ANFANG AN
+Das geplante Konzept verarbeitet Kamerabilder lokal auf dem Mac und speichert oder überträgt möglichst keine Videoaufnahmen. Das tatsächliche Verhalten muss vor Veröffentlichung technisch geprüft und transparent beschrieben werden.
+
+NailCue ist eine Unterstützung zur Selbstwahrnehmung, kein Medizinprodukt und kein Ersatz für professionelle Beratung.
+
+Schlagwörter
+Nägelkauen, Knibbeln, Gewohnheiten, Achtsamkeit, Erinnerung, macOS
+
+Neuigkeiten
+Erste Veröffentlichung.
