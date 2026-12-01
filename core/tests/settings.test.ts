@@ -27,6 +27,7 @@ describe('defaults', () => {
       customWording: '',
       language: 'system',
       launchAtLogin: false,
+      checkForUpdates: true,
       quietHours: { isEnabled: false, startMinute: 1320, endMinute: 420 },
     });
   });
@@ -61,6 +62,7 @@ describe('sanitizeSettings', () => {
       reminderPreset: 7,
       language: 'fr',
       launchAtLogin: 1,
+      checkForUpdates: 'yes',
       customWording: 5,
       quietHours: 'always',
     });
@@ -75,6 +77,7 @@ describe('sanitizeSettings', () => {
       reminderPreset: 'custom',
       language: 'de',
       launchAtLogin: true,
+      checkForUpdates: false,
       quietHours: { isEnabled: true, startMinute: 60, endMinute: 120 },
     });
     expect(s.consentGiven).toBe(true);
@@ -83,6 +86,7 @@ describe('sanitizeSettings', () => {
     expect(s.reminderPreset).toBe('custom');
     expect(s.language).toBe('de');
     expect(s.launchAtLogin).toBe(true);
+    expect(s.checkForUpdates).toBe(false);
     expect(s.quietHours).toEqual({ isEnabled: true, startMinute: 60, endMinute: 120 });
   });
 

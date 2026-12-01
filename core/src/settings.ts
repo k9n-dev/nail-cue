@@ -34,6 +34,8 @@ export interface NailCueSettings {
   excludeWindowsFromCapture: boolean;
   language: LanguageSetting;
   launchAtLogin: boolean;
+  /** Ask GitHub (main process only) whether a newer release exists. Nothing else is sent. */
+  checkForUpdates: boolean;
 }
 
 export const THRESHOLD_RANGE = { min: 0.1, max: 1.0, step: 0.05 } as const;
@@ -55,6 +57,7 @@ export const DEFAULT_SETTINGS: NailCueSettings = {
   excludeWindowsFromCapture: true,
   language: 'system',
   launchAtLogin: false,
+  checkForUpdates: true,
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -123,6 +126,7 @@ function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
     ),
     language: pick('language', (v) => oneOf(v, LANGUAGE_SETTINGS, base.language)),
     launchAtLogin: pick('launchAtLogin', (v) => (typeof v === 'boolean' ? v : base.launchAtLogin)),
+    checkForUpdates: pick('checkForUpdates', (v) => (typeof v === 'boolean' ? v : base.checkForUpdates)),
   };
 }
 

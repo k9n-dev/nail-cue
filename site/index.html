@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NailCue – a gentle reminder app for nail biting and picking</title>
+  <meta name="description" content="NailCue is a free, open-source tray app for macOS, Windows and Linux. It uses your camera locally to notice when a hand moves towards your mouth and shows a discreet reminder.">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="alternate" hreflang="de" href="de/">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon.png" alt="" width="32" height="32">NailCue</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#what">What it does</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="de/" hreflang="de" lang="de">Deutsch</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="top">
+      <img class="hero-icon" src="assets/icon.png" alt="" width="112" height="112">
+      <h1 id="top">NailCue</h1>
+      <p class="lead">Catch the habit. Break the cycle.</p>
+      <p>NailCue is a free tray app that helps you notice nail biting and picking. With your consent it uses the camera on your computer to see when a hand moves towards your mouth. Then it shows a small, calm reminder that you can dismiss. It is a self-awareness aid, not a medical device.</p>
+      <ul class="button-row">
+        <li><a class="button" href="#install">Install NailCue</a></li>
+        <li><a class="button secondary" href="{{REPO_URL}}/releases/latest">All downloads on GitHub</a></li>
+      </ul>
+    </section>
+
+    <div class="wrap">
+      <section aria-labelledby="what">
+        <h2 id="what">What it does</h2>
+        <ul>
+          <li>Lives in your menu bar or system tray. The camera never starts on its own, not even with launch at login.</li>
+          <li>Looks at your hand and mouth while you work, and shows a reminder when a hand stays near your mouth for a moment.</li>
+          <li>Reminders are a small overlay next to your pointer or a silent system notification. You choose the style and the wording.</li>
+          <li>You set the sensitivity, the dwell time, the pause between reminders and quiet hours.</li>
+          <li>Available in English and German.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">Honest limits</h2>
+        <div class="note">
+          <p>NailCue uses an <strong>uncalibrated heuristic</strong>. It measures the distance from a fingertip to your mouth, compared with the distance between your eyes, plus a trend and a dwell time. It has not been tested on labelled data.</p>
+          <p>It can hardly tell nibbling from resting your chin on your hand, drinking, eating or scratching your nose. Expect false alarms and missed moments. NailCue does not promise reliable detection and makes no medical claim. If nail biting causes you distress or harm, talk to a health professional.</p>
+        </div>
+        <p>Other limits: NailCue cannot detect screen sharing. Instead, its windows are hidden from screen capture by default, and you can turn that off in Settings. This is best effort and may not work on every system. System notifications cannot be positioned. The author develops on macOS. The Windows and Linux builds are made by CI and have not been tested on real machines.</p>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">Privacy</h2>
+        <ul>
+          <li>Everything runs on your computer. There is no server and no account.</li>
+          <li>Camera images stay in memory. They are never saved and never sent anywhere.</li>
+          <li>The app windows are blocked from using the network. Detection works fully offline.</li>
+          <li>Only your settings are stored. No images, no history, no event log.</li>
+          <li><strong>Update check:</strong> unless you turn it off, NailCue contacts only GitHub, at startup and once a day, to look for a new version. Nothing about you is sent beyond what any web request contains, such as your IP address. You can switch it off in Settings under “Check for updates”.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="install">
+        <h2 id="install">Install</h2>
+        <div class="note">
+          <p><strong>Why you see a warning:</strong> NailCue is not signed by Apple or Microsoft. Developer certificates cost money and NailCue is a free project. Your system therefore warns you the first time you open it. The steps below show how to continue. Check that you got the file from this project’s <a href="{{REPO_URL}}/releases/latest">release page</a>. Each release lists SHA-256 checksums in the file <code>SHA256SUMS</code>.</p>
+        </div>
+
+        <h3 id="install-macos">macOS 13 or newer (Apple Silicon and Intel)</h3>
+        <p>With Homebrew:</p>
+        <pre tabindex="0"><code>brew install --cask d-koppenhagen/tap/nailcue</code></pre>
+        <p>The Homebrew cask removes the quarantine flag from NailCue after installing, so macOS does not ask. The tradeoff: macOS skips its Gatekeeper check for this one app, so you trust the Homebrew tap and the release. Update later with <code>brew upgrade --cask nailcue</code>.</p>
+        <p>Or download the disk image and drag NailCue to Applications:</p>
+        <ul>
+          <li><a href="{{REPO_URL}}/releases/latest/download/NailCue-mac-arm64.dmg">NailCue for Apple Silicon (.dmg)</a></li>
+          <li><a href="{{REPO_URL}}/releases/latest/download/NailCue-mac-x64.dmg">NailCue for Intel Macs (.dmg)</a></li>
+        </ul>
+        <p>On first launch, macOS may say the app is “damaged” or that the developer “cannot be verified”. The app is not broken. macOS blocks apps from the internet that Apple has not notarized.</p>
+        <ol>
+          <li>Open NailCue once, then dismiss the message.</li>
+          <li>Open System Settings, then Privacy &amp; Security. Scroll down and click “Open Anyway” next to NailCue.</li>
+          <li>Or, in Terminal, remove the quarantine flag:
+            <pre tabindex="0"><code>xattr -dr com.apple.quarantine /Applications/NailCue.app</code></pre>
+            This turns off the Gatekeeper check for NailCue only. Do it only for software you trust, and compare the file with the checksum on the release page first.
+          </li>
+        </ol>
+
+        <h3 id="install-windows">Windows 10 or 11 (x64 and arm64)</h3>
+        <p>With Scoop:</p>
+        <pre tabindex="0"><code>scoop bucket add d-koppenhagen https://github.com/d-koppenhagen/scoop-bucket
+scoop install nailcue</code></pre>
+        <p>With winget, once the package is accepted into the winget catalogue:</p>
+        <pre tabindex="0"><code>winget install NailCue.NailCue</code></pre>
+        <p>Or download the installer and run it:</p>
+        <ul>
+          <li><a href="{{REPO_URL}}/releases/latest/download/NailCue-win-x64.exe">NailCue for Windows, x64 (.exe)</a></li>
+          <li><a href="{{REPO_URL}}/releases/latest/download/NailCue-win-arm64.exe">NailCue for Windows, arm64 (.exe)</a></li>
+        </ul>
+        <p>Windows SmartScreen shows “Windows protected your PC” because the installer is unsigned. Click “More info”, then “Run anyway”.</p>
+
+        <h3 id="install-linux">Linux (x64)</h3>
+        <ul>
+          <li>AppImage: <a href="{{REPO_URL}}/releases/latest/download/NailCue-linux-x86_64.AppImage">download NailCue (.AppImage)</a>, make it executable and run it:
+            <pre tabindex="0"><code>chmod +x NailCue-linux-x86_64.AppImage
+./NailCue-linux-x86_64.AppImage</code></pre>
+          </li>
+          <li>Debian and Ubuntu: <a href="{{REPO_URL}}/releases/latest/download/NailCue-linux-amd64.deb">download NailCue (.deb)</a> and install it:
+            <pre tabindex="0"><code>sudo apt install ./NailCue-linux-amd64.deb</code></pre>
+          </li>
+        </ul>
+        <p>The tray icon needs a desktop with AppIndicator support. On GNOME, install the “AppIndicator and KStatusNotifierItem Support” extension.</p>
+
+        <h3 id="install-updates">Updates</h3>
+        <p>NailCue on Windows (installer) and on Linux (AppImage) downloads updates in the background and installs them when you quit. On macOS and for the Linux .deb package, NailCue tells you in Settings that a new version exists. Then update with your package manager or download the new release. You can turn the check off in Settings.</p>
+      </section>
+
+      <section aria-labelledby="license">
+        <h2 id="license">Licence and source code</h2>
+        <p>NailCue is open source under the MIT licence. Read the code, report problems or contribute on <a href="{{REPO_URL}}">GitHub ({{REPO}})</a>. Report security issues privately, as described in the <a href="{{REPO_URL}}/security/policy">security policy</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>NailCue {{VERSION}}. Free and open source, MIT licence.</p>
+      <p><a href="{{REPO_URL}}">Source code</a> · <a href="{{REPO_URL}}/releases">Releases</a> · <a href="{{REPO_URL}}/issues">Report an issue</a> · <a href="de/" hreflang="de" lang="de">Deutsch</a></p>
+    </div>
+  </footer>
+</body>
+</html>

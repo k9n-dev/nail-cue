@@ -1,0 +1,54 @@
+{
+    "version": "{{VERSION}}",
+    "description": "Tray app that gently reminds you when a hand moves towards your mouth (local camera detection)",
+    "homepage": "https://github.com/{{REPO}}",
+    "license": "MIT",
+    "notes": "NailCue is not code-signed. If you update via Scoop, turn off 'Check for updates' in NailCue's settings: the in-app updater would install a second copy outside Scoop.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/{{REPO}}/releases/download/v{{VERSION}}/NailCue-{{VERSION}}-win-x64.exe#/dl.7z",
+            "hash": "{{SHA256_WIN_X64}}",
+            "pre_install": [
+                "$archive = Get-ChildItem -LiteralPath $dir -Recurse -Filter 'app-64.7z' | Select-Object -First 1",
+                "Expand-7zipArchive $archive.FullName $dir",
+                "Remove-Item -LiteralPath (Join-Path $dir '$PLUGINSDIR'), (Join-Path $dir '[NSIS].nsi'), (Join-Path $dir 'Uninstall NailCue.exe') -Recurse -Force -ErrorAction SilentlyContinue"
+            ]
+        },
+        "arm64": {
+            "url": "https://github.com/{{REPO}}/releases/download/v{{VERSION}}/NailCue-{{VERSION}}-win-arm64.exe#/dl.7z",
+            "hash": "{{SHA256_WIN_ARM64}}",
+            "pre_install": [
+                "$archive = Get-ChildItem -LiteralPath $dir -Recurse -Filter 'app-arm64.7z' | Select-Object -First 1",
+                "Expand-7zipArchive $archive.FullName $dir",
+                "Remove-Item -LiteralPath (Join-Path $dir '$PLUGINSDIR'), (Join-Path $dir '[NSIS].nsi'), (Join-Path $dir 'Uninstall NailCue.exe') -Recurse -Force -ErrorAction SilentlyContinue"
+            ]
+        }
+    },
+    "shortcuts": [
+        [
+            "NailCue.exe",
+            "NailCue"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/{{REPO}}"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/{{REPO}}/releases/download/v$version/NailCue-$version-win-x64.exe#/dl.7z",
+                "hash": {
+                    "url": "https://github.com/{{REPO}}/releases/download/v$version/SHA256SUMS",
+                    "regex": "$sha256\\s+NailCue-$version-win-x64\\.exe"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/{{REPO}}/releases/download/v$version/NailCue-$version-win-arm64.exe#/dl.7z",
+                "hash": {
+                    "url": "https://github.com/{{REPO}}/releases/download/v$version/SHA256SUMS",
+                    "regex": "$sha256\\s+NailCue-$version-win-arm64\\.exe"
+                }
+            }
+        }
+    }
+}

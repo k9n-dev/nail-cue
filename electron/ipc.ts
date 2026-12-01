@@ -21,6 +21,7 @@ import type { HostRole } from './monitoring-state';
 import { openCameraSettings, openNotificationSettings } from './permissions';
 import { getNotificationStatus, hideOverlay, overlayRendererReady, showReminder } from './reminders';
 import { applyLaunchAtLogin, isLaunchAtLoginSupported, patchSettings, readSettings } from './settings-store';
+import { checkForUpdatesNow, getUpdateStatus, openReleasePage } from './updater';
 import { openSettingsWindow, roleRegistry } from './windows';
 
 const COMMANDS: readonly MonitoringCommand[] = ['start', 'pause', 'resume', 'stop'];
@@ -108,6 +109,9 @@ export function registerIpc(onSettingsChanged: SettingsChangeHandler): void {
   handle(IPC.cameraOpenSystemSettings, () => openCameraSettings());
   handle(IPC.notificationStatusGet, () => getNotificationStatus());
   handle(IPC.notificationOpenSystemSettings, () => openNotificationSettings());
+  handle(IPC.updateStatusGet, () => getUpdateStatus());
+  handle(IPC.updateCheck, () => checkForUpdatesNow());
+  handle(IPC.updateOpenRelease, () => openReleasePage());
   handle(IPC.windowOpenDebug, () => showDebug());
   handle(IPC.windowOpenSettings, () => {
     openSettingsWindow();
@@ -137,4 +141,5 @@ export function broadcastToWindows(channel: string, payload: unknown): void {
 }
 
 export const broadcastSettings = (): void => broadcastToWindows(IPC_EVENTS.settingsChanged, readSettings());
+export const broadcastUpdateStatus = (): void => broadcastToWindows(IPC_EVENTS.updateStatus, getUpdateStatus());
 export const broadcastStatus = (): void => broadcastToWindows(IPC_EVENTS.monitoringStatus, getStatus());

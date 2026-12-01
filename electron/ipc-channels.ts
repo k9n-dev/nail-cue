@@ -2,7 +2,7 @@
  * Typed IPC contract (Milestone 2) shared by main, preload and (via a d.ts) the UI.
  * Only numbers, status values, settings and text cross IPC. Frames and images never do.
  */
-import type { CameraErrorKind, Language, NailCueSettings } from '@nailcue/core';
+import type { CameraErrorKind, Language, NailCueSettings, UpdateMode } from '@nailcue/core';
 import type { WindowRole } from './ipc-guard';
 import type { NotificationStatus } from './notification-status';
 
@@ -25,6 +25,9 @@ export const IPC = {
   appInfo: 'app:info',
   notificationStatusGet: 'notifications:status',
   notificationOpenSystemSettings: 'notifications:openSystemSettings',
+  updateStatusGet: 'update:status',
+  updateCheck: 'update:check',
+  updateOpenRelease: 'update:openRelease',
 } as const;
 
 /** Push channels (main -> renderer). */
@@ -34,6 +37,7 @@ export const IPC_EVENTS = {
   engineCommand: 'engine:command',
   overlayShow: 'overlay:show',
   notificationStatus: 'notifications:statusChanged',
+  updateStatus: 'update:statusChanged',
 } as const;
 
 /** Which window roles may use which channel. Enforced in main with isTrustedSender. */
@@ -53,6 +57,9 @@ export const CHANNEL_ROLES: Record<string, readonly WindowRole[]> = {
   [IPC.appInfo]: ['settings', 'debug', 'detector', 'overlay'],
   [IPC.notificationStatusGet]: ['settings'],
   [IPC.notificationOpenSystemSettings]: ['settings'],
+  [IPC.updateStatusGet]: ['settings'],
+  [IPC.updateCheck]: ['settings'],
+  [IPC.updateOpenRelease]: ['settings'],
 };
 
 export type MonitoringState = 'stopped' | 'starting' | 'running' | 'paused' | 'error';
@@ -99,6 +106,18 @@ export interface AppInfo {
   platform: string;
 }
 
+export type UpdateState = 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloaded' | 'error';
+
+/** Update check state. Contains only the mode, a state and the release version/page, never user data. */
+export interface UpdateStatus {
+  mode: UpdateMode;
+  state: UpdateState;
+  /** Newer version, set for 'available' and 'downloaded'. */
+  version?: string;
+  /** Release page of that version, only set in notify mode. */
+  url?: string;
+}
+
 export type Unsubscribe = () => void;
 
 /** API exposed to renderers as `window.nailcue` (roles limit what main actually accepts). */
@@ -121,6 +140,14 @@ export interface NailCueApi {
     status(): Promise<NotificationStatus>;
     onStatus(cb: (status: NotificationStatus) => void): Unsubscribe;
     openSystemSettings(): Promise<void>;
+  };
+  update: {
+    status(): Promise<UpdateStatus>;
+    /** Manual check. Resolves with the status after the check finished. */
+    check(): Promise<UpdateStatus>;
+    /** Opens the release page main knows about (notify mode). The renderer never passes a URL. */
+    openRelease(): Promise<void>;
+    onStatus(cb: (status: UpdateStatus) => void): Unsubscribe;
   };
   openCameraSettings(): Promise<void>;
   openDebug(): Promise<void>;

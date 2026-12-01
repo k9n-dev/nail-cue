@@ -1,6 +1,6 @@
 import { app, session } from 'electron';
 import { join } from 'node:path';
-import { broadcastSettings, broadcastStatus, registerIpc } from './ipc';
+import { broadcastSettings, broadcastStatus, broadcastUpdateStatus, registerIpc } from './ipc';
 import {
   getStatus,
   hostWindowClosed,
@@ -10,16 +10,18 @@ import {
 } from './monitoring';
 import { installPermissionHandlers } from './permissions';
 import { registerAppProtocol, registerPrivilegedScheme } from './protocol';
+import { isRequestAllowed } from './request-policy';
 import { overlayWindowClosed, resolveUiLanguage } from './reminders';
 import { applyLaunchAtLogin, readSettings } from './settings-store';
 import { createTray, destroyTray, updateTray, type TrayActions } from './tray';
+import { applyUpdateSetting, initUpdater } from './updater';
 import { createDetectorWindow, onWindowClosed, openSettingsWindow, setCaptureExclusion } from './windows';
 
 const uiRoot = join(__dirname, '..', 'ui', 'browser');
 
 /**
- * Content security policy. connect-src 'self' means the renderer cannot reach any remote host,
- * which enforces the "no network at runtime" promise. 'wasm-unsafe-eval' is required by MediaPipe.
+ * Content security policy. connect-src 'self' means the renderer cannot reach any remote host.
+ * The only network access is the main-process update check (see updater.ts, request-policy.ts). 'wasm-unsafe-eval' is required by MediaPipe.
  */
 const CSP = [
   "default-src 'self'",
@@ -52,6 +54,7 @@ function refreshTray(): void {
 
 function onSettingsChanged(): void {
   setCaptureExclusion(readSettings().excludeWindowsFromCapture);
+  applyUpdateSetting(readSettings().checkForUpdates);
   broadcastSettings();
   refreshTray();
 }
@@ -67,8 +70,10 @@ if (!app.requestSingleInstanceLock()) {
     installPermissionHandlers();
     // Hard network block: only the bundled app, devtools and in-memory URLs are allowed.
     // MediaPipe tries to send telemetry to a Google host; this (plus CSP connect-src) stops it.
+    // Renderers (requests with a webContents) never reach a remote host. Only main-process requests
+    // (the update check) may reach the GitHub release hosts, see request-policy.ts.
     session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
-      const allowed = /^(app|devtools|data|blob|chrome-extension):/.test(details.url);
+      const allowed = isRequestAllowed(details.url, details.webContentsId !== undefined);
       if (!allowed) console.log(`[net-block] ${details.url}`);
       callback({ cancel: !allowed });
     });
@@ -93,6 +98,8 @@ if (!app.requestSingleInstanceLock()) {
     applyLaunchAtLogin(settings.launchAtLogin);
     // Before any window exists, so no window is ever capturable against the user's choice.
     setCaptureExclusion(settings.excludeWindowsFromCapture);
+    // Unpackaged runs and a disabled setting make this a no-op without any network call.
+    initUpdater(settings.checkForUpdates, broadcastUpdateStatus);
 
     createTray(getStatus(), resolveUiLanguage(settings), trayActions);
     createDetectorWindow();

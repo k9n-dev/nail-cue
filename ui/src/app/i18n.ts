@@ -116,6 +116,23 @@ export interface Texts {
   launchLabel: string;
   launchHelp: string;
   launchUnsupported: string;
+  updateLabel: string;
+  updateHelp: string;
+  updateCheckNow: string;
+  updateOpenRelease: string;
+  updateIdle: string;
+  updateChecking: string;
+  updateUpToDate: string;
+  /** Contains {version}. */
+  updateAvailableNotify: string;
+  /** Contains {version}. */
+  updateAvailableAuto: string;
+  /** Contains {version}. */
+  updateDownloaded: string;
+  updateError: string;
+  updateOff: string;
+  updateHintMac: string;
+  updateHintLinuxDeb: string;
   privacyTitle: string;
   privacySections: { heading: string; body: string }[];
 }
@@ -129,7 +146,7 @@ const de: Texts = {
     'NailCue kann über die Kamera erkennen, ob sich eine Hand deinem Mund nähert. So lässt sich später ein sanfter Hinweis zeigen. Dafür brauchen wir deine Zustimmung.',
   consentPoints: [
     'Kamerabilder bleiben im Arbeitsspeicher. Sie werden nicht gespeichert und nicht gesendet.',
-    'Alles läuft lokal auf diesem Gerät. Die App braucht zur Laufzeit keine Internetverbindung.',
+    'Alles läuft lokal auf diesem Gerät. Die App braucht keine Internetverbindung. Nur eine abschaltbare Update-Prüfung fragt bei GitHub nach.',
     'NailCue läuft danach im Hintergrund, mit einem Symbol in der Menüleiste bzw. im Infobereich. Dort kannst du die Kamera jederzeit pausieren oder stoppen. Sie startet nur nach einem Klick von dir.',
     'Die Erkennung ist ein früher Prototyp. Sie kann sich irren und zum Beispiel Kinn-Aufstützen, Trinken oder Essen mit Knabbern verwechseln.',
   ],
@@ -243,10 +260,25 @@ const de: Texts = {
   launchLabel: 'Beim Anmelden starten',
   launchHelp: 'NailCue startet dann nur im Hintergrund. Die Kamera bleibt aus, bis du auf Start klickst.',
   launchUnsupported: 'Nur in der installierten App verfügbar, nicht im Entwicklungsmodus.',
+  updateLabel: 'Auf Updates prüfen',
+  updateHelp: 'NailCue fragt dann beim Start und danach einmal täglich bei GitHub nach einer neueren Version. Es werden keine Daten von dir gesendet, über die Anfrage selbst hinaus.',
+  updateCheckNow: 'Jetzt prüfen',
+  updateOpenRelease: 'Release-Seite öffnen',
+  updateIdle: 'Noch nicht geprüft.',
+  updateChecking: 'Suche nach Updates …',
+  updateUpToDate: 'NailCue ist aktuell.',
+  updateAvailableNotify: 'Version {version} ist verfügbar.',
+  updateAvailableAuto: 'Version {version} ist verfügbar und wird heruntergeladen.',
+  updateDownloaded: 'Version {version} ist heruntergeladen und wird beim Beenden von NailCue installiert.',
+  updateError: 'Die Update-Prüfung ist fehlgeschlagen. Das kann an der Internetverbindung liegen.',
+  updateOff: 'Die Update-Prüfung ist aus.',
+  updateHintMac: 'Mit Homebrew aktualisierst du so: brew upgrade --cask nailcue',
+  updateHintLinuxDeb: 'Lade die neue .deb-Datei von der Release-Seite und installiere sie mit deinem Paketmanager.',
   privacyTitle: 'Datenschutz und Grenzen',
   privacySections: [
     { heading: 'Kamerabilder', body: 'Die Bilder werden nur im Arbeitsspeicher des Erkennungsfensters verarbeitet. Sie werden nicht gespeichert und nicht gesendet, auch nicht zwischen den Fenstern der App. Zwischen den Fenstern werden nur Zahlen, Status und Text ausgetauscht.' },
-    { heading: 'Alles lokal', body: 'Die Erkennungsmodelle und die Rechenbausteine sind in der App enthalten. Zur Laufzeit gibt es keine Netzwerkverbindung. Eine Inhaltsrichtlinie und ein Anfragefilter blockieren sie zusätzlich.' },
+    { heading: 'Alles lokal', body: 'Die Erkennungsmodelle und die Rechenbausteine sind in der App enthalten. Die Erkennung braucht kein Netzwerk. Die Fenster der App können keine Verbindung aufbauen, eine Inhaltsrichtlinie und ein Anfragefilter blockieren das. Die einzige Ausnahme ist die Update-Prüfung.' },
+    { heading: 'Update-Prüfung', body: 'Wenn du sie nicht ausschaltest, fragt der Hauptprozess der App beim Start und danach einmal täglich bei GitHub nach der neuesten Version. Kontaktiert werden nur GitHub-Server, ohne Anmeldung und ohne Cookies. NailCue speichert dazu nichts und sendet nichts über dich, außer was eine HTTPS-Anfrage technisch enthält (zum Beispiel deine IP-Adresse). Ausschalten kannst du sie in den Einstellungen unter „Auf Updates prüfen“. Kamerabilder sind nie beteiligt.' },
     { heading: 'Kamera nur mit dir', body: 'Die Kamera startet erst, nachdem du zugestimmt und auf Start geklickt hast. Pause und Stopp beenden die Kamera. Das Kamerasymbol zeigt dir, wann sie läuft.' },
     { heading: 'Was gespeichert wird', body: 'Gespeichert werden nur deine Einstellungen, in einer lokalen Datei auf diesem Gerät. Es gibt keinen Verlauf von Ereignissen.' },
     { heading: 'Grenzen', body: 'Die Erkennung ist eine unkalibrierte Heuristik. Sie kann sich irren, Hinweise können fälschlich oder gar nicht erscheinen. NailCue ist ein Hilfsmittel zur Selbstwahrnehmung und kein Medizinprodukt.' },
@@ -262,7 +294,7 @@ const en: Texts = {
     'NailCue can use the camera to notice when a hand moves towards your mouth, so it can show a gentle nudge. We need your consent for that.',
   consentPoints: [
     'Camera frames stay in memory. They are not saved and not sent anywhere.',
-    'Everything runs locally on this device. The app needs no internet connection at runtime.',
+    'Everything runs locally on this device. The app needs no internet connection. Only an update check, which you can turn off, asks GitHub.',
     'NailCue then runs in the background with an icon in the menu bar or system tray. There you can pause or stop the camera any time. It only starts after you click.',
     'Detection is an early prototype. It can be wrong, for example confusing resting your chin, drinking or eating with nail biting.',
   ],
@@ -376,10 +408,25 @@ const en: Texts = {
   launchLabel: 'Launch at login',
   launchHelp: 'NailCue then starts in the background only. The camera stays off until you click Start.',
   launchUnsupported: 'Only available in the installed app, not in development mode.',
+  updateLabel: 'Check for updates',
+  updateHelp: 'NailCue then asks GitHub at startup and once a day whether a newer version exists. Nothing about you is sent beyond what the request itself involves.',
+  updateCheckNow: 'Check now',
+  updateOpenRelease: 'Open release page',
+  updateIdle: 'Not checked yet.',
+  updateChecking: 'Checking for updates …',
+  updateUpToDate: 'NailCue is up to date.',
+  updateAvailableNotify: 'Version {version} is available.',
+  updateAvailableAuto: 'Version {version} is available and is being downloaded.',
+  updateDownloaded: 'Version {version} is downloaded and will be installed when you quit NailCue.',
+  updateError: 'The update check failed. This can be caused by the internet connection.',
+  updateOff: 'The update check is off.',
+  updateHintMac: 'With Homebrew, update with: brew upgrade --cask nailcue',
+  updateHintLinuxDeb: 'Download the new .deb file from the release page and install it with your package manager.',
   privacyTitle: 'Privacy and limits',
   privacySections: [
     { heading: 'Camera frames', body: 'Frames are processed in memory in the detection window only. They are never saved and never sent, not even between the windows of the app. Windows only exchange numbers, status and text.' },
-    { heading: 'Everything local', body: 'The detection models and the compute components are bundled with the app. There is no network connection at runtime. A content security policy and a request filter block it as well.' },
+    { heading: 'Everything local', body: 'The detection models and the compute components are bundled with the app. Detection needs no network. The app windows cannot open any connection, a content security policy and a request filter block that. The only exception is the update check.' },
+    { heading: 'Update check', body: 'Unless you turn it off, the main process of the app asks GitHub for the latest version at startup and then once a day. Only GitHub servers are contacted, without login and without cookies. NailCue stores nothing about it and sends nothing about you beyond what an HTTPS request technically contains (for example your IP address). You can turn it off in the settings under "Check for updates". Camera frames are never involved.' },
     { heading: 'Camera only with you', body: 'The camera starts only after you agreed and clicked Start. Pause and Stop end the camera. The camera indicator shows when it is running.' },
     { heading: 'What is stored', body: 'Only your settings are stored, in a local file on this device. There is no event history.' },
     { heading: 'Limits', body: 'Detection is an uncalibrated heuristic. It can be wrong, and reminders can appear by mistake or not at all. NailCue is a self-awareness aid, not a medical device.' },

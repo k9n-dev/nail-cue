@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'release/**', '.angular/**', 'node_modules/**', 'ui/public/**', 'NailCue_Press_Kit/**', 'docs/**'] },
+  { ignores: ['dist/**', 'release/**', '.angular/**', 'node_modules/**', 'ui/public/**', 'NailCue_Press_Kit/**', 'docs/**', '_site/**', '.tmp/**'] },
   {
     files: ['**/*.ts'],
     extends: [eslint.configs.recommended, ...tseslint.configs.recommended],

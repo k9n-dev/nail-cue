@@ -8,3 +8,4 @@ export * from './wording';
 export * from './camera-error';
 export * from './pipeline';
 export * from './overlay-position';
+export * from './update-check';

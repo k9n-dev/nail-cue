@@ -2,112 +2,133 @@
 
 *Catch the habit. Break the cycle.*
 
-NailCue ist ein sanfter Begleiter für mehr Bewusstheit beim Nägelkauen und Knibbeln. Die App nutzt mit deiner Zustimmung die Kamera, um zu erkennen, ob sich eine Hand dem Mund nähert. Sie ist ein Hilfsmittel zur Selbstwahrnehmung, kein Medizinprodukt.
+**English** | [Deutsch](README.de.md)
 
-**Stand: Meilenstein 2.** NailCue läuft als Tray-App im Hintergrund, erkennt per Kamera eine Hand nahe am Mund und zeigt dann eine dezente, schließbare Erinnerung. Einstellungen, Datenschutz-Seite und eine Debug-Ansicht mit Kamerabild und Landmarks sind vorhanden. Die Erkennung bleibt eine unkalibrierte Heuristik (siehe unten).
+NailCue is a gentle tray app for more awareness of nail biting and picking. With your consent it uses the camera to detect locally whether a hand moves towards the mouth, and then shows a discreet, dismissible reminder. It is a self-awareness aid, not a medical device.
 
-## Bedienung (Tray)
+Detection is an uncalibrated heuristic. See [Limitations](#limitations).
 
-- Beim Start erscheint nur das Tray-Symbol. Die Kamera startet **nie automatisch**, auch nicht beim Autostart.
-- Beim ersten Start öffnet sich das Einstellungsfenster mit der Einwilligung. Ohne Einwilligung öffnet „Start“ im Tray ebenfalls dieses Fenster.
-- Tray-Menü: Statuszeile, Start (bzw. Fortsetzen), Pause, Stopp, Einstellungen, Debug-Ansicht, Beenden.
-- Pause und Stopp beenden beide alle Kamera-Tracks. Der Unterschied ist nur die Beschriftung (Fortsetzen oder Start).
-- Der Zustand ist am Symbol an der Form erkennbar (Scheibe = läuft, zwei Balken = pausiert, Ring = aus) und steht zusätzlich als Text im Tooltip und im Menü.
-- Schließen eines Fensters beendet die App nicht. Beenden nur über das Tray-Menü.
-- Linux: Das Tray braucht eine Desktop-Umgebung mit AppIndicator-Unterstützung.
+## Install
 
-## Einstellungen
+Ready-made packages are on the [Releases page](https://github.com/d-koppenhagen/nail-cue/releases/latest). They are not signed by Apple or Microsoft (a developer certificate costs money and NailCue is a free project), so your OS warns you on first launch. The steps below cover that.
 
-- Empfindlichkeit (Schwelle, Standard 0,25), Verweildauer (Standard 1,5 s), Pause zwischen Erinnerungen (Cooldown in Sekunden, 5 bis 3600, Standard 10 s). Ältere Einstellungen in Minuten werden beim ersten Start umgerechnet; der alte Standard (10 Minuten, Text „Kurze Pause?“) wird dabei auf den neuen Standard gesetzt.
-- Ruhezeiten (Standard 22:00 bis 07:00, auch über Mitternacht, standardmäßig aus). In Ruhezeiten wird nichts ausgewertet und kein Cooldown verbraucht.
-- Erinnerungsstil und Wortlaut: Voreinstellungen (Standard: „Psst, deine Finger sind schon wieder am Mund 🙈 Alles gut, nur ein freundlicher Stups.“, außerdem „Kurze Pause?“ u. a.) oder eigener Text (max. 80 Zeichen), mit Vorschau und Testerinnerung.
-- Sprache (System, Deutsch, Englisch) und Start bei Anmeldung (nur in der installierten App wirksam).
+### macOS (Apple Silicon and Intel, macOS 13 or newer)
 
-## Erinnerungsstile
-
-- **Overlay (Standard):** kleines, rahmenloses Fenster, standardmäßig beim Mauszeiger (auf dem Bildschirm, auf dem der Zeiger gerade ist, an dessen Arbeitsbereich begrenzt; alternativ feste Ecke oben rechts), nimmt keinen Fokus, schließt sich nach 8 Sekunden oder per Button. Aussehen auf allen Systemen gleich, unabhängig von „Nicht stören“.
-- **Benachrichtigung:** Systembenachrichtigung (lautlos) für alle, die den Betriebssystem-Kanal und dessen Unterstützung für Hilfstechnik bevorzugen. Lehnt das Betriebssystem sie ab, erscheint der Hinweis stattdessen als Overlay, und die Einstellungen zeigen einen Hinweis mit Knopf zu den Mitteilungseinstellungen. Auf macOS wird das bei ad-hoc signierten Builds und im Dev-Modus beobachtet (`UNErrorDomain`-Fehler 1, „requestAuthorization not allowed“). Vermutlich hilft eine Signatur mit einem Apple-Development- oder Developer-ID-Zertifikat; das ist noch nicht geprüft.
-
-## Datenschutz
-
-- Alles läuft lokal. Es gibt keinen Server und keine Cloud.
-- Kamerabilder bleiben im Arbeitsspeicher. Sie werden nicht gespeichert und nicht gesendet. Sie werden auch nicht zwischen Fenstern weitergereicht: Die Erkennung läuft in genau einem Fenster, nur Zahlen und Statusmeldungen laufen über IPC. Der Code enthält weder `toDataURL`, `toBlob`, `MediaRecorder`, `ImageCapture` noch Dateischreibzugriffe auf Bilder.
-- Zur Laufzeit ist kein Netzwerk nötig. Das wird technisch erzwungen: Die Content-Security-Policy erlaubt `connect-src 'self'`, und der Hauptprozess blockiert jede Anfrage außer an die gebündelte App. Die MediaPipe-Bibliothek versucht von sich aus, Telemetrie an einen Google-Host zu senden. Diese Anfrage wird durch die CSP blockiert (im Test beobachtet).
-- Modelle (`hand_landmarker.task`, `face_landmarker.task`) und die WASM-Runtime sind lokal gebündelt. Die einzige Netzwerknutzung ist der einmalige Modell-Download durch `pnpm run models` auf dem Entwicklungsrechner. Er ist nicht Teil der App.
-- Gespeichert werden nur deine Einstellungen (Einwilligung, Schwelle, Verweildauer, Cooldown, Ruhezeiten, Erinnerungsstil, Wortlaut, Sprache, Autostart). Kein Bildmaterial, kein Verlauf, keine Ereignisliste.
-- IPC ist schmal und typisiert. Der Hauptprozess prüft bei jedem Aufruf Hauptframe, `app://`-Herkunft und die Rolle des Fensters.
-
-## Grenzen der Erkennung
-
-Die Erkennung ist eine **unkalibrierte Heuristik** (Abstand Fingerspitze zu Mundmitte, normiert auf den Augenabstand, plus Trend und Verweildauer). Sie wurde nicht an beschrifteten Daten ausgewertet. Sie kann Knabbern kaum von Kinn-Aufstützen, Trinken, Essen oder Nase-Kratzen unterscheiden. NailCue behauptet keine zuverlässige Erkennung. Stufe 2 (gelerntes Modell) ist in `docs/TECH_DECISIONS.md` beschrieben.
-
-## Voraussetzungen und Befehle
-
-Node.js 22 oder neuer und pnpm (`corepack enable`). Die Version steht in `package.json` (`packageManager`).
+Homebrew:
 
 ```bash
-pnpm install            # Abhängigkeiten, exakt gepinnt (pnpm-lock.yaml)
-pnpm run models         # lädt die MediaPipe-Modelle einmalig nach assets/models (Entwicklerseite)
-pnpm run dev            # UI-Watch-Build + Electron-Bundle + Electron
-pnpm run build          # UI (Angular) und Electron (esbuild) nach dist/
-pnpm start              # gebaute App starten
-pnpm test               # Vitest (core/ und reine Teile des Detektors)
+brew install --cask d-koppenhagen/tap/nailcue
+```
+
+The cask removes the quarantine flag from NailCue after installing, so no Gatekeeper steps are needed. The tradeoff: Gatekeeper's check is skipped for this one app, so you trust the tap and the release. If you prefer not to, delete the `postflight` block from the cask (or install manually) and follow the steps below.
+
+Or manually: download `NailCue-<version>-mac-arm64.dmg` (Apple Silicon) or `NailCue-<version>-mac-x64.dmg` (Intel), open it and drag NailCue to Applications.
+
+The app is ad-hoc signed but not notarized. On first launch macOS may say the app is "damaged" or that the developer "cannot be verified". The app is not broken, Gatekeeper just blocks non-notarized apps downloaded from the internet.
+
+1. Open NailCue once and dismiss the message.
+2. Open System Settings > Privacy & Security, scroll down and click "Open Anyway" next to NailCue.
+3. Alternatively, remove the quarantine flag in Terminal:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/NailCue.app
+   ```
+
+   This switches off the Gatekeeper check for this one app. Only do it for software you trust, and compare the file against the SHA-256 sum in `SHA256SUMS` on the release page first.
+
+### Windows (10/11, x64 and arm64)
+
+Scoop:
+
+```powershell
+scoop bucket add d-koppenhagen https://github.com/d-koppenhagen/scoop-bucket
+scoop install nailcue
+```
+
+winget (once the package is published to winget-pkgs): `winget install NailCue.NailCue`
+
+Or manually: download `NailCue-<version>-win-x64.exe` (or `-win-arm64.exe`) and run it. SmartScreen shows "Windows protected your PC". Click "More info", then "Run anyway".
+
+### Linux (x64)
+
+- AppImage: download `NailCue-<version>-linux-x86_64.AppImage`, make it executable (`chmod +x NailCue-*.AppImage`) and run it.
+- Debian/Ubuntu: `sudo apt install ./NailCue-<version>-linux-amd64.deb`
+- The tray needs a desktop environment with AppIndicator support (on GNOME, for example, the "AppIndicator and KStatusNotifierItem Support" extension).
+
+### Updates
+
+NailCue checks for new versions at startup (after about 30 seconds) and then once a day. You can turn this off in Settings ("Check for updates"). Unpackaged development runs never check.
+
+- **Windows (installer) and Linux (AppImage):** updates are downloaded in the background and installed when you quit NailCue.
+- **macOS and Linux (.deb):** NailCue only tells you in Settings that a newer version exists and offers a button to the release page. On macOS the app is only ad-hoc signed, and automatic updates (Squirrel.Mac) require a properly signed app, so it cannot replace itself. Update with Homebrew (`brew upgrade --cask nailcue`) or download the new release.
+- Scoop users can also run `scoop update nailcue`.
+
+## Using NailCue
+
+- On launch only the tray icon appears. The camera **never starts automatically**, not even with launch at login.
+- On first launch the settings window opens with the consent step. Without consent, "Start" in the tray opens this window too.
+- Tray menu: status line, start/resume, pause, stop, settings, debug view, quit.
+- Pause and stop both release all camera tracks. The difference is only the label (resume or start).
+- State is shown by shape (disc = running, two bars = paused, ring = off) and as text in the tooltip and menu.
+- Closing a window does not quit the app. Quit from the tray menu.
+
+### Settings
+
+- Sensitivity (threshold, default 0.25), dwell time (default 1.5 s), cooldown between reminders (5 to 3600 seconds, default 10 s).
+- Quiet hours (default 22:00 to 07:00, may span midnight, off by default). Nothing is evaluated during quiet hours.
+- Reminder style and wording: presets or your own text (max. 80 characters), with preview and a test reminder.
+- Language (system, German, English) and launch at login (only effective in the installed app).
+
+### Reminder styles
+
+- **Overlay (default):** a small frameless window, by default next to the mouse pointer (on the display the pointer is on, clamped to its work area, or a fixed top-right corner). It takes no focus and closes after 8 seconds or via its button.
+- **Notification:** a silent system notification, for people who prefer the OS channel and its assistive technology support. If the OS refuses it, the reminder is shown as an overlay instead and Settings shows a hint with a button to the notification settings. On macOS this is observed with ad-hoc signed builds.
+
+## Privacy
+
+- Everything runs locally. There is no server and no cloud.
+- Camera frames stay in memory. They are not stored, not sent and not even passed between windows: detection runs in exactly one window and only numbers and status messages travel over IPC.
+- Detection needs no network. This is enforced technically: the Content-Security-Policy allows `connect-src 'self'` and the main process blocks every request from the app windows except to the bundled app. MediaPipe tries to send telemetry to a Google host by itself, that request is blocked.
+- The only exception is the update check, see below.
+- Models (`hand_landmarker.task`, `face_landmarker.task`) and the WASM runtime are bundled locally. The one-time model download (`pnpm run models`) only happens when building from source.
+- Only your settings are stored. No images, no history, no event log.
+- **Update check:** unless you turn it off, the main process contacts only GitHub (`api.github.com`, and for automatic updates `github.com` and GitHub's release asset hosts) at startup and once a day. No login, no cookies, nothing stored, and nothing sent about you beyond what an HTTPS request technically contains (for example your IP address). The app windows still cannot reach any host: the request filter allows these hosts for main-process requests only. Camera frames are never involved.
+
+## Limitations
+
+Detection is an **uncalibrated heuristic** (fingertip-to-mouth distance normalised by eye distance, plus trend and dwell time). It has not been evaluated on labelled data. It can barely tell nibbling from resting your chin on your hand, drinking, eating or scratching your nose. NailCue does not claim reliable detection and makes no medical claim.
+
+- Screen sharing is not detected (there is no reliable cross-platform API). Instead all NailCue windows (settings, debug view with camera image, overlay) are excluded from screen capture by default via `setContentProtection(true)`, like password managers do. This can be turned off in Settings, for example for your own bug-report screenshots. It is best effort: recent macOS versions with ScreenCaptureKit may ignore it. Please test it once in Teams/Zoom.
+- The overlay takes no focus and cannot be closed with the keyboard. It closes itself after 8 seconds. Choose the notification style if you prefer that.
+- System notifications cannot be positioned and follow OS settings.
+- Developed on macOS. Windows and Linux packages are built by CI but not tested on real machines by the author.
+
+## Build from source
+
+Node.js 22 or newer and pnpm (`corepack enable`). The pnpm version is pinned in `package.json` (`packageManager`).
+
+```bash
+pnpm install            # exactly pinned dependencies (pnpm-lock.yaml)
+pnpm run models         # one-time MediaPipe model download into assets/models (verifies SHA-256)
+pnpm run dev            # UI watch build + Electron bundle + Electron
+pnpm run build          # UI (Angular) and Electron (esbuild) into dist/
+pnpm start              # run the built app
+pnpm test               # Vitest
 pnpm run typecheck
 pnpm run lint
-pnpm run package        # macOS-App-Ordner nach release/mac-arm64/NailCue.app
-pnpm run package:dmg    # macOS-Installationsabbild (dmg) nach release/
-pnpm run package:all    # mac (dir + dmg), Windows (nsis), Linux (AppImage); nsis und AppImage sind nicht gebaut und ungeprüft
+pnpm run package        # macOS app folder in release/mac-arm64/NailCue.app
+pnpm run package:dmg    # macOS disk image in release/
+pnpm run package:all    # mac, Windows (nsis) and Linux (AppImage, deb)
 ```
 
-Hinweis zu pnpm: `pnpm-workspace.yaml` setzt `nodeLinker: hoisted` (nötig für electron-builder) und erlaubt Build-Skripte nur für die nötigen Pakete (`allowBuilds`). Electron lädt sein Binary beim ersten Start nach. Falls `electron` meldet, dass das Binary fehlt: `node node_modules/electron/install.js`.
+`pnpm-workspace.yaml` sets `nodeLinker: hoisted` (needed by electron-builder) and allows build scripts only for the required packages. Electron downloads its binary on first start. If it reports a missing binary: `node node_modules/electron/install.js`.
 
-## Aufbau
+Layout: `core/` pure TypeScript logic (state machine, quiet hours, settings, pipeline), `electron/` main process, preload and IPC, `ui/` Angular UI, `scripts/` build scripts, `assets/` icons and models (models are not in git). Design decisions are in [docs/TECH_DECISIONS.md](docs/TECH_DECISIONS.md) (German).
 
-```
-core/      reine TypeScript-Logik ohne DOM: Zustandsautomat, Ruhezeiten, Einstellungen, Pipeline, Wortlaut, Kamerafehler (Vitest)
-electron/  Hauptprozess, aufgeteilt in main, windows, tray, tray-icon, monitoring, reminders, settings-store,
-           ipc, ipc-guard, permissions, origin/protocol, main-texts; Preload und IPC-Typen (ipc-channels)
-ui/        Angular (standalone, Signals, ohne zone.js); Ansicht per ?view= gewählt und lazy geladen
-  src/app/settings/ Einstellungen   src/app/privacy/ Datenschutz   src/app/debug/ Debug-Ansicht
-  src/app/detector-host/ verstecktes Erkennungsfenster   src/app/overlay-view/ Erinnerungs-Overlay
-  src/app/detector/  Detektor-Schnittstelle, MediaPipe-Wrapper, Heuristik, Kamera
-scripts/   Modell-Download, WASM-Kopie, Electron-Bundle
-assets/    Icons, Modelle (nicht im Git)
-```
+## Contributing and security
 
-Entscheidungen dieses Meilensteins (Details in `docs/TECH_DECISIONS.md`):
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). How releases are cut and published: [docs/RELEASING.md](docs/RELEASING.md).
 
-- **Ein Erkennungsfenster zur Zeit.** Das versteckte Fenster (`backgroundThrottling: false`) besitzt die Kamera. Öffnet man die Debug-Ansicht, übernimmt sie die Erkennung mit eigener Instanz, das versteckte Fenster stoppt (und umgekehrt). So sieht die Debug-Ansicht Bild und Landmarks, ohne dass Frames zwischen Fenstern wandern.
-- **Overlay als Standard**, Benachrichtigung als Option. Die Pipeline (Nähe-Score, Verweildauer, Cooldown, Ruhezeiten) liegt rein in `core/`.
-- **`app://`-Protokoll statt `file://`.** Das Hauptfenster lädt `app://nailcue/index.html`. Der Handler liefert nur Dateien aus `dist/ui/browser`, mit Schutz gegen Pfad-Umgehung, und setzt den MIME-Typ `application/wasm`.
-- **TypeScript 6.0.3.** Angular 22 und typescript-eslint 8.74 verlangen TypeScript kleiner als 6.1. TypeScript 7 passt derzeit nicht.
-- **Nur eine Berechtigung.** Erlaubt ist nur `media` (Video) für die App-Herkunft. Alles andere wird abgelehnt. Navigation und `window.open` sind gesperrt.
+## License
 
-## macOS
-
-`NSCameraUsageDescription` steht in der Info.plist (siehe `electron-builder.yml`). Beim Start der Kamera fragt der Hauptprozess über `askForMediaAccess` nach. Die App ist eine reine Tray-App (`LSUIElement`, kein Dock-Symbol). Bei Ablehnung zeigt die UI einen Hinweis mit Button zu den Systemeinstellungen. Das Paket ist ad-hoc signiert, nicht notarisiert. Beim ersten Öffnen: Rechtsklick, dann „Öffnen“. Die `appId` `de.nailcue.app` ist ein Platzhalter.
-
-## Bekannte Grenzen und Ungeprüftes
-
-- Standardtext (änderbar, auch frei mit Emoji, höchstens 80 Zeichen, mit Vorschau): ein freundlicher, humorvoller Hinweis, dass die Finger am Mund sind. Bei der Migration älterer Einstellungen wird der alte Standardtext („Kurze Pause?“) auf den neuen Standard umgestellt; andere gespeicherte Texte und eigene Texte bleiben erhalten.
-- Systembenachrichtigungen lassen sich nicht positionieren; dafür gibt es das Overlay. Ob und wo sie bei Bildschirmfreigabe erscheinen, regeln die Benachrichtigungs- und Fokus-Einstellungen des Betriebssystems (bzw. von Teams/Zoom).
-- Bildschirmfreigabe wird nicht erkannt (dafür gibt es keine verlässliche plattformübergreifende Schnittstelle). Stattdessen sind alle NailCue-Fenster (Einstellungen, Debug-Ansicht mit Kamerabild, Overlay) standardmäßig per `setContentProtection(true)` von Aufnahmen, Screenshots und Freigaben ausgenommen, wie es z. B. Passwortmanager tun (macOS: Sharing-Typ „none“, Windows: `WDA_EXCLUDEFROMCAPTURE`), abschaltbar in den Einstellungen. Das ist Best Effort: neuere macOS-Versionen mit ScreenCaptureKit können das ignorieren. Bitte einmal in Teams/Zoom testen.
-- Das Overlay nimmt keinen Fokus und lässt sich daher nicht per Tastatur schließen. Es schließt sich nach 8 Sekunden von selbst. Wer das nicht möchte, wählt den Stil „Benachrichtigung“.
-- Die Kamera startet nie automatisch, auch nicht nach Autostart. Autostart wirkt nur in der installierten App.
-- Nicht geprüft: echte Kamera und Kamera-LED nach Pause/Stopp, Tray-Darstellung, Aussehen von Overlay und Benachrichtigung, Autostart, Windows-/Linux-Pakete, Hilfstechnik, Erkennungsqualität im Alltag. Details in `.agents/tasks/milestone-2/verification.md`.
-
-## Lizenzen
-
-NailCue selbst steht unter der MIT-Lizenz (siehe `LICENSE`).
-
-Abhängigkeiten: Angular, RxJS, tslib (MIT), Electron (MIT), electron-store (MIT), `@mediapipe/tasks-vision` und die MediaPipe-Modelle (Apache-2.0), electron-builder, esbuild, Vitest (MIT). Icons und Texte stammen aus dem NailCue-Press-Kit.
-
----
-
-## English summary
-
-NailCue is a gentle habit-awareness aid and not a medical device. Milestone 2 is a tray app (Electron + Angular, MediaPipe bundled locally) that, with your consent, detects a hand near the mouth and shows a discreet, dismissible reminder. Settings cover sensitivity (default 0.25), dwell time, cooldown, quiet hours, reminder style (overlay or system notification), overlay position (near the mouse cursor by default, or fixed corner), wording (friendly, humorous default with an emoji, fully editable) and language. All NailCue windows (settings, debug view with camera image, overlay) are excluded from screen capture and screenshots on a best-effort basis (setContentProtection, can be turned off, e.g. for your own bug-report screenshots; recent macOS ScreenCaptureKit capture may ignore it, so test in Teams/Zoom). Screen sharing itself is not detected. System notifications cannot be positioned and follow the OS settings. Detection is an uncalibrated heuristic, not reliable nail-biting detection.
-
-Privacy: everything runs locally, frames stay in memory, are never saved or sent and are not even passed between windows, no network is needed at runtime (enforced by CSP and a request filter), and the camera never starts automatically. Only your settings are stored, no images and no history. The overlay cannot be dismissed by keyboard (it auto-hides); use the notification style if you prefer. Licensed under MIT.
-
-Quick start: `corepack enable && pnpm install && pnpm run models && pnpm run dev`.
+NailCue is released under the MIT license (see `LICENSE`). Third-party notices (MediaPipe and models: Apache-2.0; Electron, Angular and others: MIT) are in [NOTICE](NOTICE). Icons and texts come from the NailCue press kit.

@@ -1,0 +1,28 @@
+NailCue
+Copyright (c) NailCue contributors. Licensed under the MIT License (see LICENSE).
+
+This product bundles or builds on third-party software and assets:
+
+- MediaPipe Tasks Vision (@mediapipe/tasks-vision) and its WASM runtime
+  Copyright Google LLC. Apache License 2.0. https://github.com/google-ai-edge/mediapipe
+
+- MediaPipe models hand_landmarker.task and face_landmarker.task
+  Copyright Google LLC. Apache License 2.0 (as published with MediaPipe).
+  The models are downloaded at build time by `pnpm run models` and verified against
+  assets/models/SHA256SUMS. They are not stored in this git repository.
+
+- Electron and Chromium
+  Electron is MIT licensed (Copyright GitHub Inc. and contributors). Chromium and its
+  components carry their own licences. Packaged builds include the licence files
+  LICENSE.electron.txt and LICENSES.chromium.html.
+
+- Angular, RxJS, tslib, electron-store, electron-builder, esbuild, Vitest and other
+  build and runtime dependencies are MIT (or similarly permissive) licensed. See
+  pnpm-lock.yaml for the full list and the respective packages for licence texts.
+
+- NailCue_Press_Kit/ (app icon, brand colours, marketing images, store texts)
+  Created for this project and distributed under the MIT License together with the
+  code. The screenshots and marketing images in the press kit are illustrative
+  mockups, not captures of the running app.
+  TODO (owner): confirm this licensing choice for the press-kit assets, and confirm
+  the NailCue name and logo against third-party trademarks.

@@ -12,7 +12,7 @@ import {
   type ReminderPreset,
   type ReminderStyle,
 } from '@nailcue/core';
-import type { NotificationStatus } from '../../../../electron/ipc-channels';
+import type { NotificationStatus, UpdateStatus } from '../../../../electron/ipc-channels';
 import { Consent } from '../consent/consent';
 import { TEXTS, type Texts } from '../i18n';
 import { Privacy } from '../privacy/privacy';
@@ -52,6 +52,15 @@ export class Settings implements OnInit {
   protected readonly notificationsBlocked = computed(
     () => this.notificationStatus() === 'blocked' && this.settings.settings().reminderStyle === 'notification',
   );
+  /** Update check state reported by main. */
+  protected readonly updateStatus = signal<UpdateStatus>({ mode: 'off', state: 'idle' });
+  protected readonly updateText = computed(() => this.describeUpdate(this.updateStatus()));
+  /** Where to update when the app cannot do it itself (macOS, Linux deb). */
+  protected readonly updateHint = computed(() => {
+    const { mode, state } = this.updateStatus();
+    if (mode !== 'notify' || state !== 'available') return '';
+    return this.settings.info()?.platform === 'darwin' ? this.t.updateHintMac : this.t.updateHintLinuxDeb;
+  });
   protected readonly thresholdRange = THRESHOLD_RANGE;
   protected readonly dwellRange = DWELL_SECONDS_RANGE;
   protected readonly cooldownRange = COOLDOWN_SECONDS_RANGE;
@@ -89,6 +98,7 @@ export class Settings implements OnInit {
   ngOnInit(): void {
     void this.monitoring.load();
     void this.loadNotificationStatus();
+    void this.loadUpdateStatus();
     this.destroyRef.onDestroy(() => {
       if (this.saveTimer) clearTimeout(this.saveTimer);
     });
@@ -235,6 +245,45 @@ export class Settings implements OnInit {
 
   protected setLaunch(event: Event): Promise<void> {
     return this.save({ launchAtLogin: (event.target as HTMLInputElement).checked });
+  }
+
+  protected setCheckForUpdates(event: Event): Promise<void> {
+    return this.save({ checkForUpdates: (event.target as HTMLInputElement).checked });
+  }
+
+  protected checkUpdatesNow(): void {
+    void window.nailcue?.update.check();
+  }
+
+  protected openRelease(): void {
+    void window.nailcue?.update.openRelease();
+  }
+
+  private describeUpdate(s: UpdateStatus): string {
+    const t = this.t;
+    const version = s.version ?? '';
+    switch (s.state) {
+      case 'checking':
+        return t.updateChecking;
+      case 'up-to-date':
+        return t.updateUpToDate;
+      case 'available':
+        return (s.mode === 'auto' ? t.updateAvailableAuto : t.updateAvailableNotify).replace('{version}', version);
+      case 'downloaded':
+        return t.updateDownloaded.replace('{version}', version);
+      case 'error':
+        return t.updateError;
+      case 'idle':
+        return s.mode === 'off' ? t.updateOff : t.updateIdle;
+    }
+  }
+
+  private async loadUpdateStatus(): Promise<void> {
+    const api = window.nailcue?.update;
+    if (!api) return;
+    const unsubscribe = api.onStatus((s) => this.updateStatus.set(s));
+    this.destroyRef.onDestroy(unsubscribe);
+    this.updateStatus.set(await api.status());
   }
 
   protected current(): NailCueSettings {

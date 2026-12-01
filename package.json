@@ -1,11 +1,31 @@
 {
   "name": "nailcue",
   "version": "0.1.0",
-  "description": "NailCue – sanfte Gewohnheits-Erinnerung (Tray, Hintergrunderkennung, Erinnerungen, Milestone 2)",
+  "description": "NailCue – a gentle tray app that reminds you when a hand moves towards your mouth, using local camera detection",
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "license": "MIT",
-  "author": "NailCue",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/d-koppenhagen/nail-cue.git"
+  },
+  "homepage": "https://github.com/d-koppenhagen/nail-cue#readme",
+  "bugs": {
+    "url": "https://github.com/d-koppenhagen/nail-cue/issues"
+  },
+  "keywords": [
+    "habit",
+    "nail-biting",
+    "reminder",
+    "tray",
+    "electron",
+    "mediapipe",
+    "privacy"
+  ],
+  "author": {
+    "name": "Danny Koppenhagen",
+    "email": "mail@k9n.dev"
+  },
   "main": "dist/electron/main.cjs",
   "engines": {
     "node": ">=22"
@@ -45,6 +65,7 @@
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
     "electron-store": "12.0.0",
+    "electron-updater": "6.8.11",
     "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "rxjs": "7.8.2",

@@ -10,4 +10,10 @@ release/
 assets/models/*.task
 ui/public/mediapipe/
 .tmp/
+_site/
 .agents/
+
+# Internal press-kit files, kept locally only
+NailCue_Press_Kit/Project/
+NailCue_Press_Kit/Store/Store_Listing_EN.txt
+NailCue_Press_Kit/README_DE.txt

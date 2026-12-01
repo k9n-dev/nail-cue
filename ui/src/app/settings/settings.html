@@ -348,6 +348,39 @@
                 />
               </div>
             </div>
+            <div class="row toggle">
+              <div class="row-text">
+                <label for="updates">{{ t.updateLabel }}</label>
+                <p id="updates-help" class="help">{{ t.updateHelp }}</p>
+                <p id="updates-status" class="help" role="status" aria-live="polite">
+                  {{ updateText() }}
+                  @if (updateHint()) {
+                    {{ updateHint() }}
+                  }
+                </p>
+                <p class="help">
+                  <button
+                    type="button"
+                    [disabled]="updateStatus().mode === 'off' || updateStatus().state === 'checking'"
+                    (click)="checkUpdatesNow()"
+                  >
+                    {{ t.updateCheckNow }}
+                  </button>
+                  @if (updateStatus().mode === 'notify' && updateStatus().state === 'available') {
+                    <button type="button" (click)="openRelease()">{{ t.updateOpenRelease }}</button>
+                  }
+                </p>
+              </div>
+              <div class="row-control">
+                <input
+                  id="updates"
+                  type="checkbox"
+                  [checked]="current().checkForUpdates"
+                  aria-describedby="updates-help"
+                  (change)="setCheckForUpdates($event)"
+                />
+              </div>
+            </div>
           </section>
         }
       </main>

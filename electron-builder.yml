@@ -1,4 +1,6 @@
-appId: de.nailcue.app # Platzhalter, vor Veröffentlichung prüfen
+# appId ist bestätigt (de.nailcue.app). Eine spätere Änderung erzeugt unter Windows eine zweite Installation.
+# app.setAppUserModelId in electron/main.ts muss denselben Wert tragen.
+appId: de.nailcue.app
 productName: NailCue
 directories:
   output: release
@@ -9,21 +11,46 @@ files:
   - assets/icons/**
 asar: true
 icon: assets/icons/icon.png
+# Ein Namensschema für alle Ziele. Versionslose Kopien für "latest/download"-Links entstehen im Release-Job.
+artifactName: NailCue-${version}-${os}-${arch}.${ext}
+# Owner und Repo kommen aus "repository" in package.json.
+publish:
+  provider: github
 mac:
   target:
-    - dir
-    - dmg
+    - target: dir
+      arch: [arm64, x64]
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
   category: public.app-category.healthcare-fitness
-  identity: "-" # ad-hoc signiert, nur Eigengebrauch
+  identity: "-" # ad-hoc signiert, nicht notarisiert
   hardenedRuntime: false
   extendInfo:
     LSUIElement: true # reine Tray-App, kein Dock-Symbol
     NSCameraUsageDescription: >-
       NailCue nutzt die Kamera, um lokal zu erkennen, ob sich eine Hand dem Mund nähert. Bilder werden nur im Arbeitsspeicher verarbeitet und nie gespeichert oder gesendet. / NailCue uses the camera to detect locally whether a hand moves towards the mouth. Frames stay in memory and are never saved or sent.
 win:
+  icon: assets/icons/icon.ico
   target:
-    - nsis
+    - target: nsis
+      arch: [x64, arm64]
+nsis:
+  oneClick: true
+  perMachine: false
+  buildUniversalInstaller: false # getrennte x64/arm64-Installer statt eines doppelt großen kombinierten
 linux:
+  icon: assets/icons/linux
   target:
-    - AppImage
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
   category: Utility
+  maintainer: Danny Koppenhagen <mail@k9n.dev>
+  synopsis: Gentle habit-awareness reminders using local camera detection
+  description: >-
+    NailCue is a tray app that, with your consent, uses the camera to detect locally
+    whether a hand moves towards the mouth and shows a gentle reminder. Frames never
+    leave memory. Not a medical device.

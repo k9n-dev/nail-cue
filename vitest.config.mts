@@ -9,6 +9,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['core/tests/**/*.test.ts', 'electron/**/*.test.ts', 'ui/src/**/*.test.ts'],
+    include: ['core/tests/**/*.test.ts', 'electron/**/*.test.ts', 'ui/src/**/*.test.ts', 'scripts/**/*.test.mjs'],
   },
 });

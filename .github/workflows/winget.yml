@@ -1,0 +1,31 @@
+name: winget
+
+# Manual only. Submitting to microsoft/winget-pkgs opens a pull request on a third-party project,
+# so it needs the maintainer's approval every time (see docs/RELEASING.md).
+# The first submission of NailCue.NailCue must be done by hand; this workflow only updates an existing package.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to submit, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Submit to winget-pkgs
+    # Opt-in switch: repository variable WINGET_ENABLED must be "true".
+    if: vars.WINGET_ENABLED == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      # winget-releaser wraps komac. Needs secret WINGET_TOKEN (classic PAT with public_repo, see docs/RELEASING.md).
+      - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: NailCue.NailCue
+          release-tag: ${{ inputs.tag }}
+          installers-regex: '^NailCue-\d[^/]*-win-(x64|arm64)\.exe$'  # versioned names only, not the versionless aliases
+          token: ${{ secrets.WINGET_TOKEN }}

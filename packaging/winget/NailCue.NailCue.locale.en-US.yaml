@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: NailCue.NailCue
+PackageVersion: {{VERSION}}
+PackageLocale: en-US
+Publisher: Danny Koppenhagen
+PublisherUrl: https://github.com/d-koppenhagen
+PublisherSupportUrl: https://github.com/{{REPO}}/issues
+PackageName: NailCue
+PackageUrl: https://github.com/{{REPO}}
+License: MIT
+LicenseUrl: https://github.com/{{REPO}}/blob/main/LICENSE
+ShortDescription: Tray app that gently reminds you when a hand moves towards your mouth.
+Description: NailCue uses the camera, with your consent, to detect locally whether a hand moves towards the mouth and shows a gentle reminder. Frames never leave memory. Not a medical device.
+Moniker: nailcue
+Tags:
+  - habit
+  - reminder
+  - tray
+  - privacy
+ReleaseNotesUrl: https://github.com/{{REPO}}/releases/tag/v{{VERSION}}
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0
