@@ -75,7 +75,7 @@
                   </div>
                 </div>
               } @else {
-                <button id="counter-reset" type="button" [disabled]="counter().total === 0" (click)="askReset()">
+                <button id="counter-reset" type="button" (click)="askReset()">
                   {{ t.counterReset }}
                 </button>
               }
