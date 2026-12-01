@@ -152,7 +152,7 @@ function overlayOrigin(mode: OverlayPosition): { x: number; y: number } {
 
 /** Small frameless, non-focusable reminder window. Positioned on every reminder, see positionOverlay. */
 export function createOverlayWindow(mode: OverlayPosition = 'corner'): BrowserWindow {
-  return createWindow('overlay', {
+  const win = createWindow('overlay', {
     show: false,
     frame: false,
     transparent: true,
@@ -170,6 +170,13 @@ export function createOverlayWindow(mode: OverlayPosition = 'corner'): BrowserWi
     height: OVERLAY_SIZE.height,
     ...overlayOrigin(mode),
   });
+  if (process.platform === 'darwin') {
+    // Without this the overlay lives on the Space where it was created and never shows over
+    // another app's fullscreen Space. skipTransformProcessType keeps the app out of the Dock.
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+    win.setAlwaysOnTop(true, 'screen-saver');
+  }
+  return win;
 }
 
 /** Re-places the overlay (near the cursor or in the corner) right before it is shown. */
