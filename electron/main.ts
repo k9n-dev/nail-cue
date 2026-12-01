@@ -1,6 +1,6 @@
 import { app, session } from 'electron';
 import { join } from 'node:path';
-import { broadcastSettings, broadcastStatus, broadcastUpdateStatus, registerIpc } from './ipc';
+import { broadcastCounter, broadcastSettings, broadcastStatus, broadcastUpdateStatus, registerIpc } from './ipc';
 import {
   getStatus,
   hostWindowClosed,
@@ -8,6 +8,7 @@ import {
   runCommand,
   showDebug,
 } from './monitoring';
+import { onCounterChange, readCounter } from './counter-store';
 import { installPermissionHandlers } from './permissions';
 import { registerAppProtocol, registerPrivilegedScheme } from './protocol';
 import { isRequestAllowed } from './request-policy';
@@ -49,7 +50,7 @@ const trayActions: TrayActions = {
 };
 
 function refreshTray(): void {
-  updateTray(getStatus(), resolveUiLanguage(readSettings()), trayActions);
+  updateTray(getStatus(), resolveUiLanguage(readSettings()), readCounter(), trayActions);
 }
 
 function onSettingsChanged(): void {
@@ -84,6 +85,11 @@ if (!app.requestSingleInstanceLock()) {
     });
 
     registerIpc(onSettingsChanged);
+    // Live updates: windows get the new counter, the tray menu shows the new summary.
+    onCounterChange(() => {
+      broadcastCounter();
+      refreshTray();
+    });
     onMonitoringChange(() => {
       broadcastStatus();
       refreshTray();
@@ -101,7 +107,7 @@ if (!app.requestSingleInstanceLock()) {
     // Unpackaged runs and a disabled setting make this a no-op without any network call.
     initUpdater(settings.checkForUpdates, broadcastUpdateStatus);
 
-    createTray(getStatus(), resolveUiLanguage(settings), trayActions);
+    createTray(getStatus(), resolveUiLanguage(settings), readCounter(), trayActions);
     createDetectorWindow();
     if (!settings.consentGiven) openSettingsWindow();
 

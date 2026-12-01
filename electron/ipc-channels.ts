@@ -2,7 +2,7 @@
  * Typed IPC contract (Milestone 2) shared by main, preload and (via a d.ts) the UI.
  * Only numbers, status values, settings and text cross IPC. Frames and images never do.
  */
-import type { CameraErrorKind, Language, NailCueSettings, UpdateMode } from '@nailcue/core';
+import type { CameraErrorKind, Language, NailCueSettings, ReminderCounter, UpdateMode } from '@nailcue/core';
 import type { WindowRole } from './ipc-guard';
 import type { NotificationStatus } from './notification-status';
 
@@ -28,6 +28,8 @@ export const IPC = {
   updateStatusGet: 'update:status',
   updateCheck: 'update:check',
   updateOpenRelease: 'update:openRelease',
+  counterGet: 'counter:get',
+  counterReset: 'counter:reset',
 } as const;
 
 /** Push channels (main -> renderer). */
@@ -38,6 +40,7 @@ export const IPC_EVENTS = {
   overlayShow: 'overlay:show',
   notificationStatus: 'notifications:statusChanged',
   updateStatus: 'update:statusChanged',
+  counterChanged: 'counter:changed',
 } as const;
 
 /** Which window roles may use which channel. Enforced in main with isTrustedSender. */
@@ -60,6 +63,9 @@ export const CHANNEL_ROLES: Record<string, readonly WindowRole[]> = {
   [IPC.updateStatusGet]: ['settings'],
   [IPC.updateCheck]: ['settings'],
   [IPC.updateOpenRelease]: ['settings'],
+  // Only the settings window reads or resets the counter. Counting happens in main, never via IPC.
+  [IPC.counterGet]: ['settings'],
+  [IPC.counterReset]: ['settings'],
 };
 
 export type MonitoringState = 'stopped' | 'starting' | 'running' | 'paused' | 'error';
@@ -148,6 +154,12 @@ export interface NailCueApi {
     /** Opens the release page main knows about (notify mode). The renderer never passes a URL. */
     openRelease(): Promise<void>;
     onStatus(cb: (status: UpdateStatus) => void): Unsubscribe;
+  };
+  counter: {
+    get(): Promise<ReminderCounter>;
+    /** Sets the counter back to zero. Main accepts this from the settings window only. */
+    reset(): Promise<ReminderCounter>;
+    onChanged(cb: (counter: ReminderCounter) => void): Unsubscribe;
   };
   openCameraSettings(): Promise<void>;
   openDebug(): Promise<void>;

@@ -1,18 +1,11 @@
-import { Menu, nativeImage, Tray, type MenuItemConstructorOptions } from 'electron';
-import type { Language } from '@nailcue/core';
+import { Menu, nativeImage, Tray } from 'electron';
+import type { Language, ReminderCounter } from '@nailcue/core';
 import type { MonitoringState, MonitoringStatus } from './ipc-channels';
 import { mainTexts } from './main-texts';
-import { canPause, canStart, canStop } from './monitoring-state';
+import { buildMenuTemplate, type TrayActions } from './tray-menu';
 import { renderTrayBitmap, type TrayIconState } from './tray-icon';
 
-export interface TrayActions {
-  start(): void;
-  pause(): void;
-  stop(): void;
-  openSettings(): void;
-  openDebug(): void;
-  quit(): void;
-}
+export type { TrayActions };
 
 const ICON_SIZE = 16;
 
@@ -41,43 +34,36 @@ function trayImage(state: TrayIconState): Electron.NativeImage {
   return image;
 }
 
-function buildMenu(status: MonitoringStatus, lang: Language, actions: TrayActions): Menu {
-  const t = mainTexts(lang);
-  const items: MenuItemConstructorOptions[] = [
-    { label: t.statusLabel[status.state], enabled: false },
-    { type: 'separator' },
-    {
-      label: status.state === 'paused' ? t.resume : t.start,
-      enabled: canStart(status.state),
-      click: actions.start,
-    },
-    { label: t.pause, enabled: canPause(status.state), click: actions.pause },
-    { label: t.stop, enabled: canStop(status.state), click: actions.stop },
-    { type: 'separator' },
-    { label: t.settings, click: actions.openSettings },
-    { label: t.debug, click: actions.openDebug },
-    { type: 'separator' },
-    { label: t.quit, click: actions.quit },
-  ];
-  return Menu.buildFromTemplate(items);
+function buildMenu(status: MonitoringStatus, lang: Language, counter: ReminderCounter, actions: TrayActions): Menu {
+  return Menu.buildFromTemplate(buildMenuTemplate(status, lang, counter, actions));
 }
 
-export function createTray(status: MonitoringStatus, lang: Language, actions: TrayActions): Tray {
+export function createTray(
+  status: MonitoringStatus,
+  lang: Language,
+  counter: ReminderCounter,
+  actions: TrayActions,
+): Tray {
   tray = new Tray(trayImage(iconState(status.state)));
   tray.on('click', () => {
     // Windows/Linux: left click opens the settings; macOS shows the menu on click.
     if (process.platform !== 'darwin') actions.openSettings();
   });
-  updateTray(status, lang, actions);
+  updateTray(status, lang, counter, actions);
   console.log('[main] tray created');
   return tray;
 }
 
-export function updateTray(status: MonitoringStatus, lang: Language, actions: TrayActions): void {
+export function updateTray(
+  status: MonitoringStatus,
+  lang: Language,
+  counter: ReminderCounter,
+  actions: TrayActions,
+): void {
   if (!tray) return;
   tray.setImage(trayImage(iconState(status.state)));
   tray.setToolTip(mainTexts(lang).tooltip[status.state]);
-  tray.setContextMenu(buildMenu(status, lang, actions));
+  tray.setContextMenu(buildMenu(status, lang, counter, actions));
 }
 
 export function destroyTray(): void {

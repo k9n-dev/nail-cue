@@ -119,7 +119,8 @@ Ein Electron-Fenster zeigt das Kamerabild mit den eingezeichneten Hand- und Mund
 - Pipeline: Beobachtungs-Konfidenz = Nähe-Score `clamp(1 - Abstand / (2 * Schwelle))`; Zustandsautomat mit Schwelle 0,5 und Hysterese 0,1. Verweildauer ist die Bestätigungsdauer, Cooldown in Sekunden (5–3600, Standard 10 s; ältere Einstellungen in Minuten werden einmalig migriert). In Ruhezeiten wird der Automat zurückgesetzt und nicht gefüttert, es wird kein Cooldown verbraucht. Zeitbasis `performance.now()`.
 - Kamerafehler: reine Funktion `classifyCameraError` ergibt `os-blocked`, `app-blocked`, `not-found`, `in-use` oder `other`. Der Hauptprozess prüft den OS-Zugriff vor dem Start, bei `denied|restricted` startet der Host nicht.
 - Kamera: ideal 320×240, 8 fps (max. 10). Analyse höchstens 8 fps. Die Schleife nutzt `setTimeout`, weil das versteckte Fenster keine Video-Frame-Callbacks garantiert.
-- Speicher: `electron-store` hält nur validierte Einstellungen, gelesen über `sanitizeSettings`. Kein Bildmaterial, kein Verlauf.
+- Speicher: `electron-store` hält validierte Einstellungen, gelesen über `sanitizeSettings`, und den Erinnerungszähler in einer eigenen Datei (`reminder-counter.json`), gelesen über `sanitizeReminderCounter`. Kein Bildmaterial, kein Verlauf.
+- Erinnerungszähler: Gespeichert werden nur eine Gesamtzahl und der lokale Kalendertag (`YYYY-MM-DD`) der ersten gezählten Erinnerung, keine Zeitstempel einzelner Ereignisse, nichts wird gesendet. Reine Logik in `core/reminder-counter.ts` (Zählen, Zurücksetzen, Bereinigen, Zählregel). Gezählt wird im Hauptprozess in `showReminder`, einmal pro tatsächlich ausgelöstem Hinweis aus der Erkennung (auch beim Overlay-Fallback der Benachrichtigung). Nicht gezählt werden „Hinweis testen“ und Hinweise in Ruhezeiten. Eigene Datei statt Einstellungen, damit Einstellungs-Patches den Zähler nie überschreiben können und das Zurücksetzen unabhängig ist. IPC: `counter:get`/`counter:reset` nur für das Einstellungsfenster, Änderungen kommen per Push (`counter:changed`) in Fenster und Tray-Menü; Erkennungs-, Debug- und Overlay-Fenster können den Zähler nicht schreiben. Der Text sagt ehrlich „so oft wurde erinnert“, nie „so oft wurde Knabbern verhindert“. Offen: Tages-/Wochenstatistik (bräuchte pro Tag eine Zahl, also eine kleine Historie).
 ## Veröffentlichung (GitHub)
 - Zielrepo: `https://github.com/d-koppenhagen/nail-cue` (vom Nutzer bestätigt, öffentlich). Einzige Quelle ist `repository` in `package.json`; electron-builder leitet daraus das Publish-Ziel ab.
 - Verteilung: GitHub Releases (manueller Download), Homebrew-Cask und Scoop über eigene Tap/Bucket-Repos, winget nur manuell ausgelöst. Keine Stores.
@@ -127,7 +128,7 @@ Ein Electron-Fenster zeigt das Kamerabild mit den eingezeichneten Hand- und Mund
 - Windows: NSIS für x64 und arm64 (arm64 ungeprüft), unsigniert, SmartScreen-Hinweis in der README. Linux: AppImage und deb, nur x64.
 - Artefaktnamen: `NailCue-${version}-${os}-${arch}.${ext}` für alle Ziele.
 - Release-Auslösung: Tag `v*`, geprüft gegen die Version in `package.json`. Kein release-please.
-- `appId` `de.nailcue.app` bleibt vorerst Platzhalter und ist ein offener Nutzerentscheid. Eine spätere Änderung ändert Autostart-Eintrag, Windows-Startmenü-Identität und Einstellungsordner; `app.setAppUserModelId` in `electron/main.ts` muss denselben Wert tragen.
+- `appId` `de.nailcue.app` ist vom Nutzer bestätigt. Eine spätere Änderung ändert Autostart-Eintrag, Windows-Startmenü-Identität und Einstellungsordner; `app.setAppUserModelId` in `electron/main.ts` muss denselben Wert tragen.
 - Lizenz der Press-Kit-Dateien: vorläufig MIT wie der Code (siehe `NOTICE`), vom Nutzer zu bestätigen.
 
 ## Update-Prüfung

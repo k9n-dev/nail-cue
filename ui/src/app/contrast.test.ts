@@ -57,6 +57,8 @@ const textPairs: [string, string, string][] = [
   ['muted help text on sidebar', 'ink-muted', 'sidebar'],
   ['muted help text on hover row', 'ink-muted', 'hover'],
   ['muted text on disabled/transparent field (canvas)', 'ink-muted', 'canvas'],
+  ['sidebar counter number (large, muted) on sidebar', 'ink-muted', 'sidebar'],
+  ['sidebar counter caption (small, muted) on sidebar', 'ink-muted', 'sidebar'],
   ['headings on canvas', 'ink-strong', 'canvas'],
   ['headings on sidebar', 'ink-strong', 'sidebar'],
   ['current nav item text on its field background', 'ink-strong', 'field'],

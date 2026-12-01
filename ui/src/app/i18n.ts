@@ -133,6 +133,14 @@ export interface Texts {
   updateOff: string;
   updateHintMac: string;
   updateHintLinuxDeb: string;
+  counterTitle: string;
+  counterIntro: string;
+  counterNote: string;
+  counterReset: string;
+  counterResetQuestion: string;
+  counterResetConfirm: string;
+  counterResetCancel: string;
+  counterResetDone: string;
   privacyTitle: string;
   privacySections: { heading: string; body: string }[];
 }
@@ -274,13 +282,21 @@ const de: Texts = {
   updateOff: 'Die Update-Prüfung ist aus.',
   updateHintMac: 'Mit Homebrew aktualisierst du so: brew upgrade --cask nailcue',
   updateHintLinuxDeb: 'Lade die neue .deb-Datei von der Release-Seite und installiere sie mit deinem Paketmanager.',
+  counterTitle: 'Erinnerungszähler',
+  counterIntro: 'So oft hat NailCue dich bisher erinnert:',
+  counterNote: 'Gezählt werden nur echte Hinweise. „Hinweis testen“ und Ruhezeiten zählen nicht. Die Zahl sagt nichts darüber, ob du geknabbert hättest, und die Erkennung kann sich irren.',
+  counterReset: 'Zähler zurücksetzen',
+  counterResetQuestion: 'Zähler wirklich auf 0 setzen? Das lässt sich nicht rückgängig machen.',
+  counterResetConfirm: 'Ja, zurücksetzen',
+  counterResetCancel: 'Abbrechen',
+  counterResetDone: 'Zähler zurückgesetzt',
   privacyTitle: 'Datenschutz und Grenzen',
   privacySections: [
     { heading: 'Kamerabilder', body: 'Die Bilder werden nur im Arbeitsspeicher des Erkennungsfensters verarbeitet. Sie werden nicht gespeichert und nicht gesendet, auch nicht zwischen den Fenstern der App. Zwischen den Fenstern werden nur Zahlen, Status und Text ausgetauscht.' },
     { heading: 'Alles lokal', body: 'Die Erkennungsmodelle und die Rechenbausteine sind in der App enthalten. Die Erkennung braucht kein Netzwerk. Die Fenster der App können keine Verbindung aufbauen, eine Inhaltsrichtlinie und ein Anfragefilter blockieren das. Die einzige Ausnahme ist die Update-Prüfung.' },
     { heading: 'Update-Prüfung', body: 'Wenn du sie nicht ausschaltest, fragt der Hauptprozess der App beim Start und danach einmal täglich bei GitHub nach der neuesten Version. Kontaktiert werden nur GitHub-Server, ohne Anmeldung und ohne Cookies. NailCue speichert dazu nichts und sendet nichts über dich, außer was eine HTTPS-Anfrage technisch enthält (zum Beispiel deine IP-Adresse). Ausschalten kannst du sie in den Einstellungen unter „Auf Updates prüfen“. Kamerabilder sind nie beteiligt.' },
     { heading: 'Kamera nur mit dir', body: 'Die Kamera startet erst, nachdem du zugestimmt und auf Start geklickt hast. Pause und Stopp beenden die Kamera. Das Kamerasymbol zeigt dir, wann sie läuft.' },
-    { heading: 'Was gespeichert wird', body: 'Gespeichert werden nur deine Einstellungen, in einer lokalen Datei auf diesem Gerät. Es gibt keinen Verlauf von Ereignissen.' },
+    { heading: 'Was gespeichert wird', body: 'Gespeichert werden deine Einstellungen und der Erinnerungszähler (eine Gesamtzahl und der Tag der ersten gezählten Erinnerung), jeweils in lokalen Dateien auf diesem Gerät. Es gibt keinen Verlauf von Ereignissen und keine Uhrzeiten einzelner Erinnerungen. Du kannst den Zähler in den Einstellungen zurücksetzen. Er wird nirgendwohin gesendet.' },
     { heading: 'Grenzen', body: 'Die Erkennung ist eine unkalibrierte Heuristik. Sie kann sich irren, Hinweise können fälschlich oder gar nicht erscheinen. NailCue ist ein Hilfsmittel zur Selbstwahrnehmung und kein Medizinprodukt.' },
   ],
 };
@@ -422,13 +438,21 @@ const en: Texts = {
   updateOff: 'The update check is off.',
   updateHintMac: 'With Homebrew, update with: brew upgrade --cask nailcue',
   updateHintLinuxDeb: 'Download the new .deb file from the release page and install it with your package manager.',
+  counterTitle: 'Reminder counter',
+  counterIntro: 'Reminders so far:',
+  counterNote: 'Only real reminders are counted. “Test reminder” and quiet hours do not count. The number does not tell whether you would have bitten, and detection can be wrong.',
+  counterReset: 'Reset counter',
+  counterResetQuestion: 'Really set the counter to 0? This cannot be undone.',
+  counterResetConfirm: 'Yes, reset',
+  counterResetCancel: 'Cancel',
+  counterResetDone: 'Counter reset',
   privacyTitle: 'Privacy and limits',
   privacySections: [
     { heading: 'Camera frames', body: 'Frames are processed in memory in the detection window only. They are never saved and never sent, not even between the windows of the app. Windows only exchange numbers, status and text.' },
     { heading: 'Everything local', body: 'The detection models and the compute components are bundled with the app. Detection needs no network. The app windows cannot open any connection, a content security policy and a request filter block that. The only exception is the update check.' },
     { heading: 'Update check', body: 'Unless you turn it off, the main process of the app asks GitHub for the latest version at startup and then once a day. Only GitHub servers are contacted, without login and without cookies. NailCue stores nothing about it and sends nothing about you beyond what an HTTPS request technically contains (for example your IP address). You can turn it off in the settings under "Check for updates". Camera frames are never involved.' },
     { heading: 'Camera only with you', body: 'The camera starts only after you agreed and clicked Start. Pause and Stop end the camera. The camera indicator shows when it is running.' },
-    { heading: 'What is stored', body: 'Only your settings are stored, in a local file on this device. There is no event history.' },
+    { heading: 'What is stored', body: 'Your settings and the reminder counter (one total and the day of the first counted reminder) are stored, each in a local file on this device. There is no event history and no times of individual reminders. You can reset the counter in the settings. It is never sent anywhere.' },
     { heading: 'Limits', body: 'Detection is an uncalibrated heuristic. It can be wrong, and reminders can appear by mistake or not at all. NailCue is a self-awareness aid, not a medical device.' },
   ],
 };
