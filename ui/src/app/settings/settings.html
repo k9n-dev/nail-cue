@@ -1,0 +1,348 @@
+@if (settings.ready()) {
+  @if (settings.consentGiven()) {
+    <a class="skip-link" href="#content" (click)="focusContent($event, content)">{{ t.skipToContent }}</a>
+    <div class="shell">
+      <header class="side">
+        <h1 class="brand">{{ t.settingsTitle }}</h1>
+        <nav [attr.aria-label]="t.navLabel">
+          <ul>
+            <li>
+              <button type="button" [attr.aria-current]="page() === 'settings' ? 'page' : null" (click)="show('settings')">
+                {{ t.navSettings }}
+              </button>
+            </li>
+            <li>
+              <button type="button" [attr.aria-current]="page() === 'privacy' ? 'page' : null" (click)="show('privacy')">
+                {{ t.navPrivacy }}
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <!-- One polite status region for all saves. Always present, so the text change is announced. -->
+        <p class="save-status" role="status">{{ saveStatus() }}</p>
+      </header>
+
+      <main #content id="content" tabindex="-1">
+        <p class="notice">{{ t.experimental }}</p>
+
+        @if (page() === 'privacy') {
+          <nc-privacy />
+        } @else {
+          <section aria-labelledby="status-title">
+            <h2 id="status-title">{{ t.sectionStatus }}</h2>
+            <p class="indicator" role="status" [class.live]="monitoring.status().cameraActive">
+              <span class="shape" aria-hidden="true">{{ shapes[monitoring.status().state] }}</span>
+              <span>{{ statusText() }}</span>
+            </p>
+            <div class="actions">
+              @if (monitoring.active()) {
+                <button type="button" (click)="monitoring.pause()">{{ t.pause }}</button>
+                <button type="button" class="danger" (click)="monitoring.stop()">{{ t.stop }}</button>
+              } @else {
+                <button
+                  type="button"
+                  class="primary"
+                  (click)="monitoring.status().state === 'paused' ? monitoring.resume() : monitoring.start()"
+                >
+                  {{ monitoring.status().state === 'paused' ? t.resume : t.start }}
+                </button>
+              }
+              <button type="button" (click)="openDebug()">{{ t.openDebug }}</button>
+            </div>
+            @if (errorText(); as message) {
+              <div class="alert" role="alert">
+                <h3>{{ t.errorTitle }}</h3>
+                <p>{{ message }}</p>
+                @if (monitoring.status().errorKind === 'os-blocked' && monitoring.status().errorSource !== 'detector') {
+                  <button type="button" (click)="openSystemSettings()">{{ t.openSettings }}</button>
+                }
+              </div>
+            }
+            <p class="help">{{ t.privacyReminder }}</p>
+          </section>
+
+          <section aria-labelledby="detection-title">
+            <h2 id="detection-title">{{ t.sectionDetection }}</h2>
+            <div class="row stacked">
+              <div class="row-text">
+                <label for="threshold">{{ t.sensitivityLabel }}</label>
+                <p id="threshold-help" class="help">{{ t.sensitivityHelp }}</p>
+              </div>
+              <div class="row-control range-row">
+                <input
+                  id="threshold"
+                  type="range"
+                  [min]="thresholdRange.min"
+                  [max]="thresholdRange.max"
+                  [step]="thresholdRange.step"
+                  [value]="thresholdShown()"
+                  aria-describedby="threshold-help"
+                  (input)="onThresholdInput($event)"
+                  (change)="onThresholdChange($event)"
+                />
+                <output for="threshold" class="readout">{{ thresholdShown().toFixed(2) }}</output>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <label for="dwell">{{ t.dwellLabel }}</label>
+                <p id="dwell-help" class="help">{{ t.dwellHelp }}</p>
+                <div aria-live="polite">
+                  @if (fieldNotes().dwellSeconds; as note) {
+                    <p id="dwell-note" class="field-error">{{ note }}</p>
+                  }
+                </div>
+              </div>
+              <div class="row-control">
+                <input
+                  id="dwell"
+                  type="number"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [min]="dwellRange.min"
+                  [max]="dwellRange.max"
+                  [step]="dwellRange.step"
+                  [value]="current().dwellSeconds"
+                  [attr.aria-invalid]="fieldNotes().dwellSeconds ? 'true' : null"
+                  [attr.aria-describedby]="fieldNotes().dwellSeconds ? 'dwell-help dwell-note' : 'dwell-help'"
+                  (input)="clearNote('dwellSeconds')"
+                  (change)="onNumberChange('dwellSeconds', $event)"
+                />
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <label for="cooldown">{{ t.cooldownLabel }}</label>
+                <p id="cooldown-help" class="help">{{ t.cooldownHelp }}</p>
+                <div aria-live="polite">
+                  @if (fieldNotes().cooldownSeconds; as note) {
+                    <p id="cooldown-note" class="field-error">{{ note }}</p>
+                  }
+                </div>
+              </div>
+              <div class="row-control">
+                <input
+                  id="cooldown"
+                  type="number"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [min]="cooldownRange.min"
+                  [max]="cooldownRange.max"
+                  [step]="cooldownRange.step"
+                  [value]="current().cooldownSeconds"
+                  [attr.aria-invalid]="fieldNotes().cooldownSeconds ? 'true' : null"
+                  [attr.aria-describedby]="fieldNotes().cooldownSeconds ? 'cooldown-help cooldown-note' : 'cooldown-help'"
+                  (input)="clearNote('cooldownSeconds')"
+                  (change)="onNumberChange('cooldownSeconds', $event)"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="quiet-title">
+            <h2 id="quiet-title">{{ t.sectionQuiet }}</h2>
+            <div class="row toggle">
+              <div class="row-text">
+                <label for="quiet-enabled">{{ t.quietEnable }}</label>
+                <p id="quiet-help" class="help">{{ t.quietHelp }}</p>
+              </div>
+              <div class="row-control">
+                <input
+                  id="quiet-enabled"
+                  type="checkbox"
+                  [checked]="current().quietHours.isEnabled"
+                  aria-describedby="quiet-help"
+                  (change)="setQuietEnabled($event)"
+                />
+              </div>
+            </div>
+            <div class="times">
+              <div class="time-field">
+                <label for="quiet-start">{{ t.quietStart }}</label>
+                <input
+                  id="quiet-start"
+                  type="time"
+                  [value]="timeValue(current().quietHours.startMinute)"
+                  [disabled]="!current().quietHours.isEnabled"
+                  (change)="onQuietTime('startMinute', $event)"
+                />
+              </div>
+              <div class="time-field">
+                <label for="quiet-end">{{ t.quietEnd }}</label>
+                <input
+                  id="quiet-end"
+                  type="time"
+                  [value]="timeValue(current().quietHours.endMinute)"
+                  [disabled]="!current().quietHours.isEnabled"
+                  (change)="onQuietTime('endMinute', $event)"
+                />
+              </div>
+            </div>
+            @if (overnight()) {
+              <p class="help">{{ t.quietOvernight }}</p>
+            }
+          </section>
+
+          <section aria-labelledby="reminders-title">
+            <h2 id="reminders-title">{{ t.sectionReminders }}</h2>
+
+            <fieldset>
+              <legend>{{ t.styleLegend }}</legend>
+              <div class="choice">
+                <input
+                  id="style-overlay"
+                  type="radio"
+                  name="reminder-style"
+                  [checked]="current().reminderStyle === 'overlay'"
+                  aria-describedby="style-overlay-help"
+                  (change)="setStyle('overlay')"
+                />
+                <label for="style-overlay">{{ t.styleOverlay }}</label>
+                <p id="style-overlay-help" class="help">{{ t.styleOverlayHelp }}</p>
+              </div>
+              <div class="choice">
+                <input
+                  id="style-notification"
+                  type="radio"
+                  name="reminder-style"
+                  [checked]="current().reminderStyle === 'notification'"
+                  aria-describedby="style-notification-help"
+                  (change)="setStyle('notification')"
+                />
+                <label for="style-notification">{{ t.styleNotification }}</label>
+                <p id="style-notification-help" class="help">{{ t.styleNotificationHelp }} {{ t.notificationLimits }}</p>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>{{ t.positionLegend }}</legend>
+              <div class="choice">
+                <input
+                  id="position-cursor"
+                  type="radio"
+                  name="overlay-position"
+                  [checked]="current().overlayPosition === 'cursor'"
+                  aria-describedby="position-cursor-help"
+                  (change)="setPosition('cursor')"
+                />
+                <label for="position-cursor">{{ t.positionCursor }}</label>
+                <p id="position-cursor-help" class="help">{{ t.positionCursorHelp }}</p>
+              </div>
+              <div class="choice">
+                <input
+                  id="position-corner"
+                  type="radio"
+                  name="overlay-position"
+                  [checked]="current().overlayPosition === 'corner'"
+                  aria-describedby="position-corner-help"
+                  (change)="setPosition('corner')"
+                />
+                <label for="position-corner">{{ t.positionCorner }}</label>
+                <p id="position-corner-help" class="help">{{ t.positionCornerHelp }}</p>
+              </div>
+              <div class="choice">
+                <input
+                  id="capture-exclude"
+                  type="checkbox"
+                  [checked]="current().excludeOverlayFromCapture"
+                  aria-describedby="capture-help"
+                  (change)="setCaptureExclusion($event)"
+                />
+                <label for="capture-exclude">{{ t.captureLabel }}</label>
+                <p id="capture-help" class="help">{{ t.captureHelp }}</p>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>{{ t.presetLegend }}</legend>
+              @for (preset of presets; track preset) {
+                <div class="choice">
+                  <input
+                    [id]="'preset-' + preset"
+                    type="radio"
+                    name="reminder-preset"
+                    [checked]="current().reminderPreset === preset"
+                    (change)="setPreset(preset)"
+                  />
+                  <label [for]="'preset-' + preset">{{ presetText(preset) }}</label>
+                </div>
+              }
+              <div class="choice">
+                <input
+                  id="preset-custom"
+                  type="radio"
+                  name="reminder-preset"
+                  [checked]="current().reminderPreset === 'custom'"
+                  (change)="setPreset('custom')"
+                />
+                <label for="preset-custom">{{ t.presetCustom }}</label>
+              </div>
+              <div class="custom-field">
+                <label for="custom-wording">{{ t.customLabel }}</label>
+                <input
+                  id="custom-wording"
+                  type="text"
+                  autocomplete="off"
+                  [attr.maxlength]="customMax"
+                  [value]="customShown()"
+                  aria-describedby="custom-help"
+                  (input)="onCustomInput($event)"
+                  (change)="onCustomChange($event)"
+                />
+                <p id="custom-help" class="help">
+                  {{ t.customHelp }} ({{ customLength() }}/{{ customMax }} {{ t.customCount }})
+                </p>
+              </div>
+            </fieldset>
+
+            <div class="preview">
+              <p class="preview-label">{{ t.previewLabel }}</p>
+              <p class="preview-text">
+                <q>{{ preview() }}</q>
+              </p>
+              <button type="button" (click)="testReminder()">{{ t.testReminder }}</button>
+            </div>
+          </section>
+
+          <section aria-labelledby="general-title">
+            <h2 id="general-title">{{ t.sectionGeneral }}</h2>
+            <div class="row">
+              <div class="row-text">
+                <label for="language">{{ t.languageLabel }}</label>
+              </div>
+              <div class="row-control">
+                <select id="language" [value]="current().language" (change)="setLanguage($event)">
+                  <option value="system" [selected]="current().language === 'system'">{{ t.langSystem }}</option>
+                  <option value="de" [selected]="current().language === 'de'">{{ t.langDe }}</option>
+                  <option value="en" [selected]="current().language === 'en'">{{ t.langEn }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="row toggle">
+              <div class="row-text">
+                <label for="launch">{{ t.launchLabel }}</label>
+                <p id="launch-help" class="help">
+                  {{ t.launchHelp }}
+                  @if (settings.info()?.launchAtLoginSupported === false) {
+                    {{ t.launchUnsupported }}
+                  }
+                </p>
+              </div>
+              <div class="row-control">
+                <input
+                  id="launch"
+                  type="checkbox"
+                  [checked]="current().launchAtLogin"
+                  aria-describedby="launch-help"
+                  (change)="setLaunch($event)"
+                />
+              </div>
+            </div>
+          </section>
+        }
+      </main>
+    </div>
+  } @else {
+    <nc-consent (accepted)="onAccepted()" />
+  }
+}

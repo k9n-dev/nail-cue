@@ -1,17 +1,20 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
-import Store from 'electron-store';
+import { app, session } from 'electron';
 import { join } from 'node:path';
+import { broadcastSettings, broadcastStatus, registerIpc } from './ipc';
 import {
-  DEFAULT_SETTINGS,
-  IPC,
-  THRESHOLD_MAX,
-  THRESHOLD_MIN,
-  type NailCueSettings,
-} from './ipc-channels';
-import { installPermissionHandlers, openCameraSettings, requestCameraAccess } from './permissions';
-import { APP_ORIGIN, originOf, registerAppProtocol, registerPrivilegedScheme } from './protocol';
+  getStatus,
+  hostWindowClosed,
+  onMonitoringChange,
+  runCommand,
+  showDebug,
+} from './monitoring';
+import { installPermissionHandlers } from './permissions';
+import { registerAppProtocol, registerPrivilegedScheme } from './protocol';
+import { overlayWindowClosed, resolveUiLanguage } from './reminders';
+import { applyLaunchAtLogin, readSettings } from './settings-store';
+import { createTray, destroyTray, updateTray, type TrayActions } from './tray';
+import { createDetectorWindow, onWindowClosed, openSettingsWindow } from './windows';
 
-const isDev = process.env['NAILCUE_DEV'] === '1';
 const uiRoot = join(__dirname, '..', 'ui', 'browser');
 
 /**
@@ -32,100 +35,81 @@ const CSP = [
 ].join('; ');
 
 registerPrivilegedScheme();
+app.setAppUserModelId('de.nailcue.app');
+
+const trayActions: TrayActions = {
+  start: () => void runCommand('start'),
+  pause: () => void runCommand('pause'),
+  stop: () => void runCommand('stop'),
+  openSettings: () => void openSettingsWindow(),
+  openDebug: () => showDebug(),
+  quit: () => app.quit(),
+};
+
+function refreshTray(): void {
+  updateTray(getStatus(), resolveUiLanguage(readSettings()), trayActions);
+}
+
+function onSettingsChanged(): void {
+  broadcastSettings();
+  refreshTray();
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
-}
+} else {
+  // Tray app: no dock icon on macOS (LSUIElement covers the packaged app).
+  app.dock?.hide();
 
-const store = new Store<NailCueSettings>({ defaults: DEFAULT_SETTINGS });
+  void app.whenReady().then(() => {
+    registerAppProtocol(uiRoot);
+    installPermissionHandlers();
+    // Hard network block: only the bundled app, devtools and in-memory URLs are allowed.
+    // MediaPipe tries to send telemetry to a Google host; this (plus CSP connect-src) stops it.
+    session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
+      const allowed = /^(app|devtools|data|blob|chrome-extension):/.test(details.url);
+      if (!allowed) console.log(`[net-block] ${details.url}`);
+      callback({ cancel: !allowed });
+    });
+    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+      callback({
+        responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [CSP] },
+      });
+    });
 
-function readSettings(): NailCueSettings {
-  return { consentGiven: store.get('consentGiven'), threshold: store.get('threshold') };
-}
+    registerIpc(onSettingsChanged);
+    onMonitoringChange(() => {
+      broadcastStatus();
+      refreshTray();
+    });
+    onWindowClosed((role) => {
+      if (role === 'debug' || role === 'detector') hostWindowClosed(role);
+      if (role === 'overlay') overlayWindowClosed();
+    });
 
-function applySettingsPatch(patch: unknown): NailCueSettings {
-  if (typeof patch === 'object' && patch !== null) {
-    const p = patch as Record<string, unknown>;
-    if (typeof p['consentGiven'] === 'boolean') store.set('consentGiven', p['consentGiven']);
-    if (typeof p['threshold'] === 'number' && Number.isFinite(p['threshold'])) {
-      store.set('threshold', Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, p['threshold'])));
-    }
-  }
-  return readSettings();
-}
+    const settings = readSettings();
+    // Autostart only registers the app; the camera never starts on its own.
+    applyLaunchAtLogin(settings.launchAtLogin);
 
-function registerIpc(): void {
-  ipcMain.handle(IPC.cameraRequestAccess, () => requestCameraAccess());
-  ipcMain.handle(IPC.cameraOpenSystemSettings, () => openCameraSettings());
-  ipcMain.handle(IPC.settingsGet, () => readSettings());
-  ipcMain.handle(IPC.settingsSet, (_event, patch: unknown) => applySettingsPatch(patch));
-}
+    createTray(getStatus(), resolveUiLanguage(settings), trayActions);
+    createDetectorWindow();
+    if (!settings.consentGiven) openSettingsWindow();
 
-function createWindow(): BrowserWindow {
-  const win = new BrowserWindow({
-    width: 1000,
-    height: 760,
-    minWidth: 720,
-    minHeight: 560,
-    title: 'NailCue',
-    backgroundColor: '#F1EBFF',
-    icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
-    webPreferences: {
-      preload: join(__dirname, 'preload.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      webSecurity: true,
-      // Keep detection running when the window is hidden or covered.
-      backgroundThrottling: false,
-    },
-  });
-
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.webContents.on('will-navigate', (event, url) => {
-    if (originOf(url) !== APP_ORIGIN) event.preventDefault();
-  });
-  win.webContents.on('console-message', (event) => {
-    // Forwarded to stdout so dev runs can be checked without opening DevTools.
-    console.log(`[renderer:${event.level}] ${event.message}`);
-  });
-
-  void win.loadURL(`${APP_ORIGIN}/index.html`);
-  if (isDev) win.webContents.openDevTools({ mode: 'detach' });
-  return win;
-}
-
-void app.whenReady().then(() => {
-  registerAppProtocol(uiRoot);
-  installPermissionHandlers();
-  // Hard network block: only the bundled app, devtools and in-memory URLs are allowed.
-  // MediaPipe tries to send telemetry to a Google host; this (plus CSP connect-src) stops it.
-  session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
-    const allowed = /^(app|devtools|data|blob|chrome-extension):/.test(details.url);
-    if (!allowed) console.log(`[net-block] ${details.url}`);
-    callback({ cancel: !allowed });
-  });
-  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-    callback({
-      responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [CSP] },
+    app.on('activate', () => {
+      openSettingsWindow();
     });
   });
-  registerIpc();
-  createWindow();
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  app.on('second-instance', () => {
+    openSettingsWindow();
   });
-});
 
-app.on('second-instance', () => {
-  const [win] = BrowserWindow.getAllWindows();
-  if (win) {
-    if (win.isMinimized()) win.restore();
-    win.focus();
-  }
-});
+  // Tray app: closing every window must not quit. Quit is only available from the tray menu.
+  app.on('window-all-closed', () => undefined);
 
-app.on('window-all-closed', () => {
-  app.quit();
-});
+  app.on('before-quit', () => {
+    // Stops every engine host (and with it all camera tracks) before windows are torn down.
+    void runCommand('stop');
+    destroyTray();
+  });
+}

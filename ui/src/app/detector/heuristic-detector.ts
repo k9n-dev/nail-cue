@@ -1,4 +1,4 @@
-import { FeatureTracker, heuristicConfidence } from '@nailcue/core';
+import { DEFAULT_SETTINGS, FeatureTracker, heuristicConfidence } from '@nailcue/core';
 import type {
   DetectorResult,
   GestureDetector,
@@ -16,7 +16,7 @@ export class HeuristicDetector implements GestureDetector {
 
   constructor(
     private readonly landmarks: LandmarkSource,
-    threshold = 0.6,
+    threshold: number = DEFAULT_SETTINGS.threshold,
   ) {
     this.threshold = threshold;
     this.tracker = new FeatureTracker({ threshold });

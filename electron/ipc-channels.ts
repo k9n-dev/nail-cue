@@ -1,28 +1,129 @@
-/** Typed IPC contract shared by main, preload and (via a d.ts) the UI. */
+/**
+ * Typed IPC contract (Milestone 2) shared by main, preload and (via a d.ts) the UI.
+ * Only numbers, status values, settings and text cross IPC. Frames and images never do.
+ */
+import type { CameraErrorKind, Language, NailCueSettings } from '@nailcue/core';
+import type { WindowRole } from './ipc-guard';
 
+export type { WindowRole };
+
+/** Invoke channels (renderer -> main, request/response). */
 export const IPC = {
-  cameraRequestAccess: 'camera:requestAccess',
-  cameraOpenSystemSettings: 'camera:openSystemSettings',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
+  monitoringGet: 'monitoring:get',
+  monitoringCommand: 'monitoring:command',
+  cameraOpenSystemSettings: 'camera:openSystemSettings',
+  windowOpenDebug: 'window:openDebug',
+  windowOpenSettings: 'window:openSettings',
+  reminderTest: 'reminder:test',
+  engineStatus: 'engine:status',
+  engineReminderDue: 'engine:reminderDue',
+  overlayDismiss: 'overlay:dismiss',
+  overlayReady: 'overlay:ready',
+  appInfo: 'app:info',
 } as const;
 
-export type CameraAccess = 'granted' | 'denied' | 'restricted' | 'not-determined';
+/** Push channels (main -> renderer). */
+export const IPC_EVENTS = {
+  settingsChanged: 'settings:changed',
+  monitoringStatus: 'monitoring:status',
+  engineCommand: 'engine:command',
+  overlayShow: 'overlay:show',
+} as const;
 
-export interface NailCueSettings {
-  /** The user has read and accepted the privacy explanation at least once. */
-  consentGiven: boolean;
-  /** Near-mouth threshold in eye distances. */
-  threshold: number;
+/** Which window roles may use which channel. Enforced in main with isTrustedSender. */
+export const CHANNEL_ROLES: Record<string, readonly WindowRole[]> = {
+  [IPC.settingsGet]: ['settings', 'debug', 'detector', 'overlay'],
+  [IPC.settingsSet]: ['settings', 'debug'],
+  [IPC.monitoringGet]: ['settings', 'debug'],
+  [IPC.monitoringCommand]: ['settings', 'debug'],
+  [IPC.cameraOpenSystemSettings]: ['settings', 'debug'],
+  [IPC.windowOpenDebug]: ['settings'],
+  [IPC.windowOpenSettings]: ['debug'],
+  [IPC.reminderTest]: ['settings'],
+  [IPC.engineStatus]: ['detector', 'debug'],
+  [IPC.engineReminderDue]: ['detector', 'debug'],
+  [IPC.overlayDismiss]: ['overlay'],
+  [IPC.overlayReady]: ['overlay'],
+  [IPC.appInfo]: ['settings', 'debug', 'detector', 'overlay'],
+};
+
+export type MonitoringState = 'stopped' | 'starting' | 'running' | 'paused' | 'error';
+
+export interface MonitoringStatus {
+  state: MonitoringState;
+  /** Set when state is 'error'. */
+  errorKind: CameraErrorKind | null;
+  /** What failed when state is 'error': the camera or the local detector models. */
+  errorSource: 'camera' | 'detector' | null;
+  /** True while the camera is on (the "camera on" indicator). */
+  cameraActive: boolean;
 }
 
-export const THRESHOLD_MIN = 0.2;
-export const THRESHOLD_MAX = 2.0;
-export const DEFAULT_SETTINGS: NailCueSettings = { consentGiven: false, threshold: 0.6 };
+export type MonitoringCommand = 'start' | 'pause' | 'resume' | 'stop';
 
+/** Main -> engine host. */
+export type EngineCommand =
+  | { type: 'start'; settings: NailCueSettings }
+  | { type: 'stop' }
+  | { type: 'settings'; settings: NailCueSettings };
+
+/** Engine host -> main. Never contains frames. */
+export type EngineStatus =
+  | { phase: 'loading' }
+  | { phase: 'running' }
+  /** Also sent once after a host attached, as its "ready for commands" signal. */
+  | { phase: 'stopped' }
+  /** `errorName` is the DOMException name from getUserMedia; main classifies it with the OS status. */
+  | { phase: 'error'; source: 'camera' | 'detector'; errorName: string | null };
+
+export interface OverlayPayload {
+  text: string;
+  /** Auto-hide delay in milliseconds. */
+  durationMs: number;
+  language: 'de' | 'en';
+}
+
+export interface AppInfo {
+  /** UI language resolved by main from settings.language and the system locale. */
+  language: Language;
+  /** True only in the installed app; autostart is not applied in dev runs. */
+  launchAtLoginSupported: boolean;
+  platform: string;
+}
+
+export type Unsubscribe = () => void;
+
+/** API exposed to renderers as `window.nailcue` (roles limit what main actually accepts). */
 export interface NailCueApi {
-  requestCameraAccess(): Promise<CameraAccess>;
+  settings: {
+    get(): Promise<NailCueSettings>;
+    set(patch: Partial<NailCueSettings>): Promise<NailCueSettings>;
+    onChanged(cb: (settings: NailCueSettings) => void): Unsubscribe;
+  };
+  monitoring: {
+    get(): Promise<MonitoringStatus>;
+    command(command: MonitoringCommand): Promise<MonitoringStatus>;
+    onStatus(cb: (status: MonitoringStatus) => void): Unsubscribe;
+  };
+  app: {
+    info(): Promise<AppInfo>;
+  };
   openCameraSettings(): Promise<void>;
-  getSettings(): Promise<NailCueSettings>;
-  setSettings(patch: Partial<NailCueSettings>): Promise<NailCueSettings>;
+  openDebug(): Promise<void>;
+  openSettings(): Promise<void>;
+  testReminder(): Promise<void>;
+  /** Used by engine hosts (detector and debug windows). */
+  engine: {
+    onCommand(cb: (command: EngineCommand) => void): Unsubscribe;
+    sendStatus(status: EngineStatus): void;
+    sendReminder(): void;
+  };
+  overlay: {
+    onShow(cb: (payload: OverlayPayload) => void): Unsubscribe;
+    /** Tells main the show listener is registered, so a pending reminder can be delivered. */
+    ready(): void;
+    dismiss(): void;
+  };
 }

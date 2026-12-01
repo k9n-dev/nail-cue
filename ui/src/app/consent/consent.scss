@@ -1,35 +1,50 @@
-.card {
-  max-width: 40rem;
-  margin: 2rem auto;
-  padding: 2rem;
-  background: var(--nc-white);
-  border-radius: 20px;
-  box-shadow: 0 4px 24px rgb(55 35 155 / 12%);
+// First-run consent: the same quiet, flat look as the settings window.
+:host {
+  display: block;
+}
+
+main {
+  max-inline-size: 40rem;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1rem, 5vw, 2.5rem) 3rem;
 }
 
 .tagline {
-  margin-top: 0;
-  color: var(--nc-deep);
+  margin: 0.25rem 0 0;
+  color: var(--nc-ink-muted);
+}
+
+h2 {
+  margin-block-start: 2rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--nc-line);
+  font-size: 1.125rem;
+}
+
+p,
+ul {
+  max-inline-size: 62ch;
 }
 
 ul {
-  padding-left: 1.2rem;
+  padding-inline-start: 1.25rem;
 }
 
 li {
-  margin-bottom: 0.5rem;
+  margin-block-end: 0.5rem;
 }
 
 .actions {
   display: flex;
-  gap: 0.75rem;
   flex-wrap: wrap;
-  margin-top: 1.25rem;
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
 }
 
 .note {
-  margin-top: 1.5rem;
-  font-size: 0.9rem;
-  border-top: 1px solid var(--nc-pale);
-  padding-top: 1rem;
+  margin-block-start: 2rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--nc-line);
+  color: var(--nc-ink-muted);
+  font-size: 0.875rem;
 }

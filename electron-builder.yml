@@ -17,6 +17,7 @@ mac:
   identity: "-" # ad-hoc signiert, nur Eigengebrauch
   hardenedRuntime: false
   extendInfo:
+    LSUIElement: true # reine Tray-App, kein Dock-Symbol
     NSCameraUsageDescription: >-
       NailCue nutzt die Kamera, um lokal zu erkennen, ob sich eine Hand dem Mund nähert. Bilder werden nur im Arbeitsspeicher verarbeitet und nie gespeichert oder gesendet. / NailCue uses the camera to detect locally whether a hand moves towards the mouth. Frames stay in memory and are never saved or sent.
 win:

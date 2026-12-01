@@ -1,24 +1,10 @@
 import { protocol } from 'electron';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { Readable } from 'node:stream';
+import { APP_ORIGIN, originOf } from './origin';
 import { extname, join, normalize, sep } from 'node:path';
 
-export const APP_ORIGIN = 'app://nailcue';
-
-/**
- * Origin of a URL as "scheme://host". Node's `URL.origin` returns "null" for custom schemes
- * such as `app:` (Chromium's "standard" scheme registration does not apply to Node), so it
- * must not be used to compare against APP_ORIGIN.
- */
-export function originOf(url: string | undefined): string {
-  if (!url) return '';
-  try {
-    const u = new URL(url);
-    return `${u.protocol}//${u.host}`;
-  } catch {
-    return '';
-  }
-}
+export { APP_ORIGIN, originOf };
 
 /** Must run before app 'ready'. */
 export function registerPrivilegedScheme(): void {

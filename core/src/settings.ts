@@ -1,0 +1,162 @@
+import { DEFAULT_QUIET_HOURS, type QuietHours } from './quiet-hours';
+import { OVERLAY_POSITIONS, type OverlayPosition } from './overlay-position';
+
+/** Single source of truth for settings defaults, ranges and validation. Pure, no I/O. */
+
+export type ReminderStyle = 'overlay' | 'notification';
+export type ReminderPreset = 'fingers' | 'pause' | 'hands' | 'breath' | 'custom';
+export type LanguageSetting = 'system' | 'de' | 'en';
+
+export const REMINDER_STYLES: readonly ReminderStyle[] = ['overlay', 'notification'];
+export const REMINDER_PRESETS: readonly ReminderPreset[] = ['fingers', 'pause', 'hands', 'breath', 'custom'];
+export const LANGUAGE_SETTINGS: readonly LanguageSetting[] = ['system', 'de', 'en'];
+
+export interface NailCueSettings {
+  /** The user has read and accepted the privacy explanation at least once. */
+  consentGiven: boolean;
+  /** Near-mouth threshold in eye distances (higher = more sensitive). */
+  threshold: number;
+  /** Seconds the hand must stay near the mouth before a reminder. */
+  dwellSeconds: number;
+  /** Minimum seconds between two reminders. */
+  cooldownSeconds: number;
+  quietHours: QuietHours;
+  reminderStyle: ReminderStyle;
+  reminderPreset: ReminderPreset;
+  /** Used when reminderPreset is 'custom'; empty falls back to the default preset. */
+  customWording: string;
+  /** Overlay placement: near the mouse cursor or fixed top-right corner. Native notifications cannot be placed. */
+  overlayPosition: OverlayPosition;
+  /** Best effort: ask the OS to leave the overlay out of screenshots and screen sharing. */
+  excludeOverlayFromCapture: boolean;
+  language: LanguageSetting;
+  launchAtLogin: boolean;
+}
+
+export const THRESHOLD_RANGE = { min: 0.1, max: 1.0, step: 0.05 } as const;
+export const DWELL_SECONDS_RANGE = { min: 0.5, max: 10, step: 0.5 } as const;
+export const COOLDOWN_SECONDS_RANGE = { min: 5, max: 3600, step: 1 } as const;
+export const MINUTE_OF_DAY_MAX = 1439;
+export const CUSTOM_WORDING_MAX_LENGTH = 80;
+
+export const DEFAULT_SETTINGS: NailCueSettings = {
+  consentGiven: false,
+  threshold: 0.25,
+  dwellSeconds: 1.5,
+  cooldownSeconds: 10,
+  quietHours: { ...DEFAULT_QUIET_HOURS },
+  reminderStyle: 'overlay',
+  reminderPreset: 'fingers',
+  customWording: '',
+  overlayPosition: 'cursor',
+  excludeOverlayFromCapture: true,
+  language: 'system',
+  launchAtLogin: false,
+};
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function has(obj: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function clampNumber(v: unknown, min: number, max: number, fallback: number): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  return Math.min(max, Math.max(min, v));
+}
+
+function minuteOfDay(v: unknown, fallback: number): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  return Math.min(MINUTE_OF_DAY_MAX, Math.max(0, Math.round(v)));
+}
+
+function oneOf<T extends string>(v: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
+}
+
+/** Trims, strips control characters, collapses whitespace and limits the length. */
+export function sanitizeCustomWording(v: unknown): string {
+  if (typeof v !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  const cleaned = v.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return Array.from(cleaned).slice(0, CUSTOM_WORDING_MAX_LENGTH).join('').trim();
+}
+
+function sanitizeQuietHours(raw: unknown, base: QuietHours): QuietHours {
+  if (!isRecord(raw)) return { ...base };
+  return {
+    isEnabled: has(raw, 'isEnabled') && typeof raw['isEnabled'] === 'boolean' ? raw['isEnabled'] : base.isEnabled,
+    startMinute: has(raw, 'startMinute') ? minuteOfDay(raw['startMinute'], base.startMinute) : base.startMinute,
+    endMinute: has(raw, 'endMinute') ? minuteOfDay(raw['endMinute'], base.endMinute) : base.endMinute,
+  };
+}
+
+/** Applies only the fields present in `patch` on top of a valid `base`; everything else is kept. */
+function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
+  if (!isRecord(raw)) return { ...base, quietHours: { ...base.quietHours } };
+  const r = raw;
+  const pick = <K extends keyof NailCueSettings>(key: K, fn: (v: unknown) => NailCueSettings[K]): NailCueSettings[K] =>
+    has(r, key) ? fn(r[key]) : base[key];
+  return {
+    consentGiven: pick('consentGiven', (v) => (typeof v === 'boolean' ? v : base.consentGiven)),
+    threshold: pick('threshold', (v) =>
+      clampNumber(v, THRESHOLD_RANGE.min, THRESHOLD_RANGE.max, base.threshold),
+    ),
+    dwellSeconds: pick('dwellSeconds', (v) =>
+      clampNumber(v, DWELL_SECONDS_RANGE.min, DWELL_SECONDS_RANGE.max, base.dwellSeconds),
+    ),
+    cooldownSeconds: pick('cooldownSeconds', (v) =>
+      clampNumber(v, COOLDOWN_SECONDS_RANGE.min, COOLDOWN_SECONDS_RANGE.max, base.cooldownSeconds),
+    ),
+    quietHours: has(r, 'quietHours') ? sanitizeQuietHours(r['quietHours'], base.quietHours) : { ...base.quietHours },
+    reminderStyle: pick('reminderStyle', (v) => oneOf(v, REMINDER_STYLES, base.reminderStyle)),
+    reminderPreset: pick('reminderPreset', (v) => oneOf(v, REMINDER_PRESETS, base.reminderPreset)),
+    customWording: pick('customWording', (v) => (typeof v === 'string' ? sanitizeCustomWording(v) : base.customWording)),
+    overlayPosition: pick('overlayPosition', (v) => oneOf(v, OVERLAY_POSITIONS, base.overlayPosition)),
+    excludeOverlayFromCapture: pick('excludeOverlayFromCapture', (v) =>
+      typeof v === 'boolean' ? v : base.excludeOverlayFromCapture,
+    ),
+    language: pick('language', (v) => oneOf(v, LANGUAGE_SETTINGS, base.language)),
+    launchAtLogin: pick('launchAtLogin', (v) => (typeof v === 'boolean' ? v : base.launchAtLogin)),
+  };
+}
+
+/** Old defaults, used to tell "never changed" from an explicit choice when migrating. */
+const LEGACY_DEFAULT_COOLDOWN_MINUTES = 10;
+const LEGACY_DEFAULT_PRESET: ReminderPreset = 'pause';
+
+/** True for settings written before the cooldown moved from minutes to seconds. */
+export function isLegacySettings(raw: unknown): boolean {
+  return isRecord(raw) && has(raw, 'cooldownMinutes');
+}
+
+/**
+ * Migrates pre-seconds settings: an explicitly changed cooldown is converted to seconds, the old
+ * defaults (10 minutes, preset 'pause') become the new defaults (10 seconds, preset 'fingers').
+ * Non-legacy input is returned unchanged.
+ */
+export function migrateSettings(raw: unknown): unknown {
+  if (!isLegacySettings(raw)) return raw;
+  const { cooldownMinutes, ...rest } = raw as Record<string, unknown>;
+  const migrated: Record<string, unknown> = { ...rest };
+  if (typeof cooldownMinutes === 'number' && Number.isFinite(cooldownMinutes)) {
+    migrated['cooldownSeconds'] =
+      cooldownMinutes === LEGACY_DEFAULT_COOLDOWN_MINUTES ? DEFAULT_SETTINGS.cooldownSeconds : cooldownMinutes * 60;
+  } else {
+    delete migrated['cooldownSeconds'];
+  }
+  if (migrated['reminderPreset'] === LEGACY_DEFAULT_PRESET) migrated['reminderPreset'] = DEFAULT_SETTINGS.reminderPreset;
+  return migrated;
+}
+
+/** Repairs untrusted/stored data field by field. Unknown keys are dropped, bad values reset to defaults. */
+export function sanitizeSettings(raw: unknown): NailCueSettings {
+  return merge(DEFAULT_SETTINGS, migrateSettings(raw));
+}
+
+/** Applies an untrusted partial patch to valid settings. Invalid fields keep their current value. */
+export function applyPatch(current: NailCueSettings, patch: unknown): NailCueSettings {
+  return merge(sanitizeSettings(current), patch);
+}

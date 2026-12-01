@@ -21,7 +21,7 @@ export class CameraSession {
     this.error = null;
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 10, max: 10 } },
+        video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 8, max: 10 } },
         audio: false,
       });
       video.srcObject = this.stream;

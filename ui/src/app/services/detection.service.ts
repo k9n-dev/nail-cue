@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { Trend } from '@nailcue/core';
+import { DEFAULT_SETTINGS, type Trend } from '@nailcue/core';
 import { CameraSession, type CameraState } from '../detector/camera-session';
 import type { GestureDetector } from '../detector/detector';
 import { HeuristicDetector } from '../detector/heuristic-detector';
@@ -9,7 +9,7 @@ import { clearOverlay, drawOverlay } from '../overlay';
 /** Analysis runs at most this often (about 8 fps) to keep CPU usage low. */
 const MIN_FRAME_INTERVAL_MS = 125;
 
-export type Phase = 'idle' | 'requesting' | 'loading' | 'starting' | 'running' | 'denied' | 'error';
+export type Phase = 'idle' | 'loading' | 'starting' | 'running' | 'error';
 export type ErrorKind = 'camera' | 'detector' | null;
 
 export interface Metrics {
@@ -20,6 +20,13 @@ export interface Metrics {
   handNearMouth: boolean;
   mouthHeld: boolean;
   confidence: number;
+}
+
+/** Per-frame result handed to the reminder pipeline. Numbers only, never image data. */
+export interface FrameResult {
+  distance: number | null;
+  /** Seconds, monotonic (performance.now() / 1000). */
+  timestampSeconds: number;
 }
 
 const EMPTY: Metrics = {
@@ -40,15 +47,19 @@ export class DetectionService {
   readonly fps = signal(0);
   readonly delegate = signal<string | null>(null);
   readonly cameraState = signal<CameraState>('off');
+  /** DOMException name of the last camera failure (e.g. NotAllowedError), if any. */
+  readonly cameraErrorName = signal<string | null>(null);
 
   private readonly camera = new CameraSession((s) => this.cameraState.set(s));
   private landmarker: MediapipeLandmarker | null = null;
   private detector: GestureDetector | null = null;
   private video: HTMLVideoElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
-  private threshold = 0.6;
+  private threshold: number = DEFAULT_SETTINGS.threshold;
   private running = false;
-  private lastFrameMs = 0;
+  private lastVideoTime = -1;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private frameCallback: ((frame: FrameResult) => void) | null = null;
   private frameTimes: number[] = [];
   /** Incremented by stop() so an in-flight start() can notice it was cancelled. */
   private session = 0;
@@ -58,20 +69,22 @@ export class DetectionService {
     this.detector?.setThreshold(value);
   }
 
-  async start(video: HTMLVideoElement, canvas: HTMLCanvasElement): Promise<void> {
-    if (this.running || ['requesting', 'loading', 'starting'].includes(this.phase())) return;
+  /** Registers the per-frame callback used by the reminder pipeline (engine host only). */
+  setFrameCallback(cb: ((frame: FrameResult) => void) | null): void {
+    this.frameCallback = cb;
+  }
+
+  /**
+   * Starts camera and analysis. The OS permission pre-check is done by the main process before
+   * a host is asked to start. `canvas` is optional (the hidden host draws nothing).
+   */
+  async start(video: HTMLVideoElement, canvas?: HTMLCanvasElement | null): Promise<void> {
+    if (this.running || ['loading', 'starting'].includes(this.phase())) return;
     const session = ++this.session;
     this.errorKind.set(null);
+    this.cameraErrorName.set(null);
     this.video = video;
-    this.ctx = canvas.getContext('2d');
-
-    this.phase.set('requesting');
-    const access = (await window.nailcue?.requestCameraAccess()) ?? 'granted';
-    if (session !== this.session) return;
-    if (access === 'denied' || access === 'restricted') {
-      this.phase.set('denied');
-      return;
-    }
+    this.ctx = canvas?.getContext('2d') ?? null;
 
     this.phase.set('loading');
     try {
@@ -99,7 +112,8 @@ export class DetectionService {
     }
     if (this.camera.state !== 'on') {
       this.errorKind.set('camera');
-      this.phase.set(this.camera.error === 'NotAllowedError' ? 'denied' : 'error');
+      this.cameraErrorName.set(this.camera.error);
+      this.phase.set('error');
       return;
     }
 
@@ -112,28 +126,34 @@ export class DetectionService {
   stop(): void {
     this.session++;
     this.running = false;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.lastVideoTime = -1;
     this.camera.stop(this.video ?? undefined);
     this.detector?.reset();
     if (this.ctx) clearOverlay(this.ctx);
     this.metrics.set(EMPTY);
     this.fps.set(0);
     this.frameTimes = [];
-    if (this.phase() !== 'denied' && this.phase() !== 'error') this.phase.set('idle');
+    if (this.phase() !== 'error') this.phase.set('idle');
   }
 
+  /**
+   * Polls at the analysis rate with a timer instead of requestVideoFrameCallback: the hidden
+   * host window is never visible, where frame callbacks may not be delivered.
+   */
   private scheduleNext(): void {
-    const video = this.video;
-    if (!this.running || !video) return;
-    video.requestVideoFrameCallback(() => this.onFrame());
+    if (!this.running) return;
+    this.timer = setTimeout(() => this.onFrame(), MIN_FRAME_INTERVAL_MS);
   }
 
   private onFrame(): void {
-    if (!this.running || !this.video || !this.detector) return;
-    const now = performance.now();
-    if (now - this.lastFrameMs >= MIN_FRAME_INTERVAL_MS && this.video.videoWidth > 0) {
-      this.lastFrameMs = now;
+    const video = this.video;
+    if (!this.running || !video || !this.detector) return;
+    if (video.readyState >= 2 && video.videoWidth > 0 && video.currentTime !== this.lastVideoTime) {
+      this.lastVideoTime = video.currentTime;
       try {
-        this.process(now);
+        this.process(performance.now());
       } catch (e) {
         console.error('Frame processing failed', e);
       }
@@ -166,6 +186,8 @@ export class DetectionService {
       mouthHeld: f.mouthHeld,
       confidence: f.confidence,
     });
+
+    this.frameCallback?.({ distance: f.distance, timestampSeconds: now / 1000 });
 
     this.frameTimes.push(now);
     this.frameTimes = this.frameTimes.filter((t) => now - t <= 2000);

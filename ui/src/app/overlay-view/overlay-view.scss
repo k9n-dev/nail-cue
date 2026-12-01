@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  padding: 8px;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--nc-deep);
+  color: var(--nc-white);
+  border: 2px solid var(--nc-lavender);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 6px 24px rgb(55 35 155 / 35%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  &.visible {
+    opacity: 1;
+  }
+  &:not(.visible) {
+    // Nothing to show: keep the element in the DOM for the live region but draw no box.
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+.text {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+// The toast keeps the fixed brand colours in every colour scheme, so its button does too.
+button {
+  flex-shrink: 0;
+  border-color: var(--nc-lavender);
+  background: transparent;
+  color: var(--nc-white);
+
+  &:hover:not(:disabled) {
+    border-color: var(--nc-white);
+    background: rgb(255 255 255 / 16%);
+  }
+
+  &:active:not(:disabled) {
+    background: rgb(255 255 255 / 28%);
+  }
+
+  &:focus-visible {
+    outline-color: var(--nc-white);
+  }
+}

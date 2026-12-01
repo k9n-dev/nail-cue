@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core';
-import { detectLang, TEXTS } from '../i18n';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { TEXTS, type Texts } from '../i18n';
+import { SettingsService } from '../services/settings.service';
 
 @Component({
   selector: 'nc-consent',
@@ -8,9 +9,13 @@ import { detectLang, TEXTS } from '../i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Consent {
-  protected readonly t = TEXTS[detectLang()];
+  private readonly settings = inject(SettingsService);
   protected readonly declined = signal(false);
   readonly accepted = output<void>();
+
+  protected get t(): Texts {
+    return TEXTS[this.settings.language()];
+  }
 
   protected accept(): void {
     this.accepted.emit();

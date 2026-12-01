@@ -1,32 +1,49 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { Consent } from './consent/consent';
-import { Debug } from './debug/debug';
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, type Type } from '@angular/core';
 import { SettingsService } from './services/settings.service';
+
+export type ViewName = 'settings' | 'debug' | 'detector' | 'overlay';
+
+/**
+ * The window role is only used to pick the UI. What a window may do is decided in the main
+ * process from its own registry, never from this query value.
+ */
+export function readView(search: string): ViewName {
+  const view = new URLSearchParams(search).get('view');
+  return view === 'debug' || view === 'detector' || view === 'overlay' ? view : 'settings';
+}
+
+/** Lazy-loads the view so MediaPipe code only ends up in the debug and detector chunks. */
+async function loadView(view: ViewName): Promise<Type<unknown>> {
+  switch (view) {
+    case 'debug':
+      return (await import('./debug/debug')).Debug;
+    case 'detector':
+      return (await import('./detector-host/detector-host')).DetectorHost;
+    case 'overlay':
+      return (await import('./overlay-view/overlay-view')).OverlayView;
+    case 'settings':
+      return (await import('./settings/settings')).Settings;
+  }
+}
 
 @Component({
   selector: 'nc-root',
-  imports: [Consent, Debug],
+  imports: [NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (settings.ready()) {
-      @if (settings.consentGiven()) {
-        <nc-debug [autostart]="autostart()" />
-      } @else {
-        <nc-consent (accepted)="onAccepted()" />
-      }
+    @if (view(); as component) {
+      <ng-container *ngComponentOutlet="component" />
     }
   `,
 })
 export class App implements OnInit {
-  protected readonly settings = inject(SettingsService);
-  protected readonly autostart = signal(false);
+  private readonly settings = inject(SettingsService);
+  protected readonly view = signal<Type<unknown> | null>(null);
 
-  ngOnInit(): void {
-    void this.settings.load();
-  }
-
-  protected async onAccepted(): Promise<void> {
-    await this.settings.giveConsent();
-    this.autostart.set(true);
+  async ngOnInit(): Promise<void> {
+    // Settings (and the resolved language) first, so the first paint is in the right language.
+    await this.settings.load();
+    this.view.set(await loadView(readView(window.location.search)));
   }
 }

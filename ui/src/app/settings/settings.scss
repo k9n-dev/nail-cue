@@ -1,0 +1,447 @@
+// Settings window: a quiet sidebar plus one column of setting rows. No cards, no shadows.
+
+:host {
+  display: block;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--nc-ink-strong);
+  color: var(--nc-canvas);
+  font-weight: 600;
+  transform: translateY(-300%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  min-block-size: 100dvh;
+
+  @media (max-width: 46rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// ---- Sidebar -----------------------------------------------------------------------------------
+
+.side {
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.75rem 1rem 1.25rem;
+  background: var(--nc-sidebar);
+  border-inline-end: 1px solid var(--nc-line);
+
+  @media (max-width: 46rem) {
+    position: static;
+    block-size: auto;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--nc-line);
+  }
+}
+
+.brand {
+  padding-inline: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+
+  // A small cue mark: three short rays, like the icon. Decorative, drawn in CSS.
+  &::after {
+    content: '';
+    display: inline-block;
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    margin-inline-start: 0.35rem;
+    border-block-start: 3px solid var(--nc-accent);
+    border-inline-end: 3px solid var(--nc-accent);
+    border-start-end-radius: 3px;
+    vertical-align: 0.5em;
+  }
+}
+
+nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 46rem) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  button {
+    inline-size: 100%;
+    padding-inline: 0.75rem;
+    border-color: transparent;
+    border-inline-start: 4px solid transparent;
+    border-radius: 6px;
+    text-align: start;
+
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: var(--nc-hover-strong);
+    }
+
+    &[aria-current='page'] {
+      border-inline-start-color: var(--nc-accent);
+      background: var(--nc-field);
+      color: var(--nc-ink-strong);
+      font-weight: 700;
+    }
+  }
+}
+
+.save-status {
+  min-block-size: 1.5rem;
+  margin: auto 0 0;
+  padding-inline: 0.75rem;
+  color: var(--nc-ink-muted);
+  font-size: 0.875rem;
+
+  // A check mark that is only drawn together with text, so the state never rests on colour alone.
+  &:not(:empty)::before {
+    content: '✓ ';
+  }
+
+  @media (max-width: 46rem) {
+    margin: 0;
+  }
+}
+
+// ---- Content -----------------------------------------------------------------------------------
+
+main {
+  inline-size: 100%;
+  max-inline-size: 46rem;
+  padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 3rem;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--nc-focus);
+    outline-offset: -3px;
+  }
+}
+
+.notice {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--nc-line);
+  color: var(--nc-ink-muted);
+  font-size: 0.875rem;
+  max-inline-size: 60ch;
+}
+
+section {
+  margin-block-start: 2.25rem;
+
+  > h2 {
+    padding-block-end: 0.5rem;
+    border-block-end: 1px solid var(--nc-line);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+}
+
+.help {
+  margin: 0.125rem 0 0;
+  color: var(--nc-ink-muted);
+  font-size: 0.875rem;
+  max-inline-size: 60ch;
+}
+
+// ---- Status and controls -------------------------------------------------------------------------
+
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  font-weight: 600;
+
+  .shape {
+    min-inline-size: 1.5rem;
+    color: var(--nc-ink-strong);
+    text-align: center;
+  }
+
+  &.live .shape {
+    color: var(--nc-negative);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1rem 0.75rem;
+}
+
+.alert {
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--nc-negative);
+  border-inline-start-width: 6px;
+  border-radius: 8px;
+  background: var(--nc-negative-bg);
+
+  h3 {
+    margin-block-end: 0.25rem;
+    color: var(--nc-negative);
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+// ---- Setting rows --------------------------------------------------------------------------------
+
+.row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 0.5rem;
+  margin-inline: -0.5rem;
+  border-block-end: 1px solid var(--nc-line);
+  border-radius: 6px;
+
+  &:hover {
+    background: var(--nc-hover);
+  }
+
+  &:has(:focus-visible) {
+    background: var(--nc-hover);
+  }
+
+  &.stacked {
+    align-items: stretch;
+  }
+
+  .row-text {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+  }
+
+  .row-control {
+    flex: none;
+  }
+
+  // The whole toggle row is the click target; the label stretches over it.
+  &.toggle {
+    cursor: pointer;
+
+    label {
+      cursor: pointer;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+    }
+
+    .row-control {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+.range-row {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.75rem;
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+.readout {
+  min-inline-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--nc-negative);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  // Text, not colour alone: the prefix makes the message identifiable in grayscale and forced colours.
+  &::before {
+    content: '▲ ';
+  }
+}
+
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-block: 0.75rem;
+}
+
+.time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+// ---- Radio groups --------------------------------------------------------------------------------
+
+fieldset {
+  min-inline-size: 0;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-block-end: 0.25rem;
+  color: var(--nc-ink-strong);
+  font-weight: 700;
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem;
+  margin-inline: -0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nc-hover);
+  }
+
+  &:has(input:focus-visible) {
+    background: var(--nc-hover);
+  }
+
+  label {
+    min-block-size: 1.5rem;
+    cursor: pointer;
+
+    // Stretch the label's click area over the whole row.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  input {
+    position: relative;
+    z-index: 1;
+  }
+
+  .help {
+    grid-column: 2;
+  }
+}
+
+.custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-start: 0.5rem;
+  padding-inline-start: 2.25rem;
+
+  input {
+    inline-size: 100%;
+  }
+}
+
+.preview {
+  margin-block-start: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--nc-accent);
+  background: var(--nc-hover);
+  border-radius: 0 8px 8px 0;
+
+  p {
+    margin: 0;
+  }
+
+  .preview-label {
+    color: var(--nc-ink-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .preview-text {
+    margin-block: 0.125rem 0.75rem;
+    font-size: 1.0625rem;
+  }
+}
+
+// ---- Forced colours --------------------------------------------------------------------------------
+
+@media (forced-colors: active) {
+  .side {
+    border-color: CanvasText;
+  }
+
+  nav ul button[aria-current='page'] {
+    border-inline-start-color: Highlight;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .row:hover,
+  .choice:hover {
+    outline: 1px solid Highlight;
+  }
+
+  .alert,
+  .preview {
+    border-color: CanvasText;
+  }
+
+  .skip-link {
+    background: Canvas;
+    color: LinkText;
+    border: 2px solid LinkText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row,
+  .choice {
+    transition: background-color 120ms ease;
+  }
+}

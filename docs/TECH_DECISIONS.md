@@ -37,9 +37,10 @@ Der Renderer ist eine normale Web-App. Angular baut mit dem Angular CLI (esbuild
 ## Architektur (Entwurf)
 
 ```
-electron/   Hauptprozess: Tray, Fenster, Berechtigungen, Benachrichtigungen, Settings
+electron/   Hauptprozess (aufgeteilt in windows, tray, monitoring, reminders, settings-store, ipc, ipc-guard):
+            Tray, Fenster, Berechtigungen, Benachrichtigungen, Settings
             preload: schmale, typisierte IPC-Brücke (contextIsolation an, nodeIntegration aus)
-detector/   verstecktes Fenster: Kamera -> MediaPipe -> Merkmale -> Zustandsautomat
+ui/src/app/detector-host/  verstecktes Fenster: Kamera -> MediaPipe -> Merkmale -> Pipeline
 core/       reine TS-Logik ohne Electron/DOM: Zustandsautomat, Cooldown, Ruhezeiten,
             Heuristik. Getestet mit Vitest.
 ui/         Angular-App: Onboarding/Einwilligung, Einstellungen, Status, Datenschutz
@@ -98,7 +99,24 @@ Ein Electron-Fenster zeigt das Kamerabild mit den eingezeichneten Hand- und Mund
 - Build: Angular CLI (`@angular/build:application`) baut die UI nach `dist/ui/browser`. Hauptprozess und Preload werden mit esbuild zu CommonJS gebündelt (`dist/electron/*.cjs`), weil `electron-store` 12 reines ESM ist und ein sandboxed Preload CJS braucht. Alle Laufzeit-Pakete sind daher `devDependencies`, das Paket enthält nur `dist/`.
 - Laden der UI über ein eigenes `app://`-Protokoll statt `file://`, damit WASM und Modelle per `fetch` mit korrektem MIME-Typ geladen werden und die CSP wie im Release gilt.
 - Netzwerk: CSP `connect-src 'self'` plus Request-Filter im Hauptprozess. MediaPipe versucht Telemetrie an einen Google-Host zu senden. Das wird blockiert.
-- Erkennung läuft im Prototyp im selben Renderer wie die Debug-Ansicht, in einem Modul ohne Angular-Importe hinter `GestureDetector`. In Meilenstein 2 wandert es in ein verstecktes Fenster mit `backgroundThrottling: false`.
+- ~~Erkennung läuft im Prototyp im selben Renderer wie die Debug-Ansicht.~~ Überholt durch die Meilenstein-2-Entscheidung „Ein Engine-Host“ (siehe unten).
 - Modelle werden einmalig per Skript geladen (SHA-256 in `assets/models/SHA256SUMS`), sind nicht im Git und werden mit der App gebündelt.
 - TypeScript 6.0.3: Angular 22.3 und typescript-eslint 8.74 verlangen kleiner als 6.1.
 - macOS-Paket ist ad-hoc signiert (`identity: "-"`). Ohne Signatur wäre die durch die Info.plist-Änderung ungültige Signatur ein Startrisiko auf Apple Silicon.
+
+## Meilenstein-2-Entscheidungen
+- Standard-Schwelle 0,25 (vom Nutzer getestet). Bestehende gespeicherte Werte bleiben gültig, nur neue Installationen starten mit 0,25. Bereich 0,1 bis 1,0.
+- Lizenz: MIT (`LICENSE`, `package.json`).
+- Erinnerung: Overlay (Standard, rahmenlos, `focusable: false`, 8 s, unabhängig von „Nicht stören“ und ohne OS-Berechtigung) und optional System-Benachrichtigung (`silent`). Das Overlay ist per Tastatur nicht schließbar; die Benachrichtigung ist die Alternative für Hilfstechnik.
+- Ein Engine-Host zur Zeit: Das versteckte Erkennungsfenster oder die Debug-Ansicht besitzt die Kamera, der Hauptprozess schaltet um. Dieselbe Angular-`DetectionService`-Logik läuft in beiden. Zwischen Fenstern gehen nur Zahlen und Status über IPC, nie Frames.
+- Overlay-Position und Freigabe (Follow-up): Position standardmäßig beim Mauszeiger (`screen.getCursorScreenPoint` + Display mit dem Zeiger, reine Logik in `core/overlay-position.ts`, auf `workArea` begrenzt, bei Platzmangel auf die andere Seite des Zeigers gespiegelt), Alternative feste Ecke. Berechnung bei jedem Hinweis, `showInactive()` ohne Fokus. Systembenachrichtigungen sind nicht positionierbar, daher bleibt das Overlay der Standard.
+- Bildschirmfreigabe: Es gibt keine verlässliche plattformübergreifende Erkennung, daher bewusst keine. Stattdessen `BrowserWindow.setContentProtection(true)` für das Overlay (Standard an, abschaltbar). Bekannte Grenze: Auf neueren macOS-Versionen kann ScreenCaptureKit-basierte Aufnahme das ignorieren; Best Effort, vom Nutzer in Teams/Zoom zu prüfen. Systembenachrichtigungen unterliegen den OS-eigenen Einstellungen zur Bildschirmfreigabe.
+- Standardtext: Preset `fingers` (humorvoll, freundlich, mit Emoji, ohne Beschämung oder medizinische Aussage) ist neuer Standard; gespeicherte Auswahl bleibt erhalten (Migration über `sanitizeSettings`, fehlende neue Felder bekommen Defaults). Ein leerer eigener Text fällt auf diesen Standard zurück. Die Bedeutung steckt im Text, das Emoji ist nur Beiwerk.
+- IPC-Absenderprüfung: Der Hauptprozess führt eine Registry `webContents.id -> Rolle` (`settings | detector | debug | overlay`), vergeben beim Erzeugen des Fensters, nie vom Renderer. Ein reines Modul `isTrustedSender` verlangt Hauptframe, `originOf(url) === APP_ORIGIN` und erlaubte Rolle je Kanal. `URL.origin` wird für `app://` nie verwendet (liefert `null`), nur `originOf`.
+- Tray-Symbole werden im Code erzeugt (`renderTrayBitmap`, BGRA), keine Binärdateien. Der Zustand zeigt sich an der Form (Scheibe, zwei Balken, Ring). macOS nutzt ein Template-Image.
+- Dock/Taskleiste: `LSUIElement: true` und `app.dock?.hide()`; das Erkennungsfenster hat `skipTaskbar`. `window-all-closed` beendet die App nicht.
+- Autostart (`setLoginItemSettings`) nur in der paketierten App, startet nie die Kamera. Die Einstellung wird auch sonst gespeichert, die UI sagt, ob sie wirksam wurde.
+- Pipeline: Beobachtungs-Konfidenz = Nähe-Score `clamp(1 - Abstand / (2 * Schwelle))`; Zustandsautomat mit Schwelle 0,5 und Hysterese 0,1. Verweildauer ist die Bestätigungsdauer, Cooldown in Sekunden (5–3600, Standard 10 s; ältere Einstellungen in Minuten werden einmalig migriert). In Ruhezeiten wird der Automat zurückgesetzt und nicht gefüttert, es wird kein Cooldown verbraucht. Zeitbasis `performance.now()`.
+- Kamerafehler: reine Funktion `classifyCameraError` ergibt `os-blocked`, `app-blocked`, `not-found`, `in-use` oder `other`. Der Hauptprozess prüft den OS-Zugriff vor dem Start, bei `denied|restricted` startet der Host nicht.
+- Kamera: ideal 320×240, 8 fps (max. 10). Analyse höchstens 8 fps. Die Schleife nutzt `setTimeout`, weil das versteckte Fenster keine Video-Frame-Callbacks garantiert.
+- Speicher: `electron-store` hält nur validierte Einstellungen, gelesen über `sanitizeSettings`. Kein Bildmaterial, kein Verlauf.

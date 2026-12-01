@@ -1,6 +1,6 @@
 import { session, shell, systemPreferences } from 'electron';
 import { APP_ORIGIN, originOf } from './protocol';
-import type { CameraAccess } from './ipc-channels';
+import type { OsCameraStatus } from '@nailcue/core';
 
 /** Allow only camera/microphone-style `media` requests, and only from the app origin. */
 export function installPermissionHandlers(): void {
@@ -16,16 +16,19 @@ export function installPermissionHandlers(): void {
   });
 }
 
-/** macOS asks the OS for camera access; other platforms are handled by the browser prompt. */
-export async function requestCameraAccess(): Promise<CameraAccess> {
-  if (process.platform !== 'darwin') return 'granted';
-  const status = systemPreferences.getMediaAccessStatus('camera');
-  if (status === 'not-determined') {
-    const granted = await systemPreferences.askForMediaAccess('camera');
-    return granted ? 'granted' : 'denied';
+/** OS-level camera permission. Only macOS and Windows can be queried; elsewhere it is 'unknown'. */
+export function getCameraStatus(): OsCameraStatus {
+  if (process.platform !== 'darwin' && process.platform !== 'win32') return 'unknown';
+  return systemPreferences.getMediaAccessStatus('camera');
+}
+
+/** macOS asks the OS for camera access when it is not determined yet; otherwise returns the status. */
+export async function requestCameraAccess(): Promise<OsCameraStatus> {
+  const status = getCameraStatus();
+  if (process.platform === 'darwin' && status === 'not-determined') {
+    return (await systemPreferences.askForMediaAccess('camera')) ? 'granted' : 'denied';
   }
-  // 'unknown' is reported for unsupported states; let the browser prompt decide.
-  return status === 'unknown' ? 'not-determined' : status;
+  return status;
 }
 
 export async function openCameraSettings(): Promise<void> {

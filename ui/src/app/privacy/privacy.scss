@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+section {
+  margin-block-start: 2.25rem;
+}
+
+h2 {
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--nc-line);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h3 {
+  margin-block-start: 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0.25rem 0 0;
+  max-inline-size: 62ch;
+}

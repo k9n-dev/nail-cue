@@ -1,0 +1,7 @@
+<section aria-labelledby="privacy-title">
+  <h2 id="privacy-title">{{ t.privacyTitle }}</h2>
+  @for (item of t.privacySections; track item.heading) {
+    <h3>{{ item.heading }}</h3>
+    <p>{{ item.body }}</p>
+  }
+</section>

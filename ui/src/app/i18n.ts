@@ -50,6 +50,72 @@ export interface Texts {
   videoLabel: string;
   overlayLabel: string;
   none: string;
+  settingsTitle: string;
+  pause: string;
+  resume: string;
+  openDebug: string;
+  statusStopped: string;
+  statusStarting: string;
+  statusRunning: string;
+  statusPaused: string;
+  statusError: string;
+  errorAppBlocked: string;
+  errorNotFound: string;
+  errorInUse: string;
+  errorOther: string;
+  overlayDismiss: string;
+  navLabel: string;
+  skipToContent: string;
+  savedNote: string;
+  valueAdjusted: string;
+  navSettings: string;
+  navPrivacy: string;
+  sectionStatus: string;
+  sectionDetection: string;
+  sectionQuiet: string;
+  sectionReminders: string;
+  sectionGeneral: string;
+  errorOsBlocked: string;
+  sensitivityLabel: string;
+  sensitivityHelp: string;
+  dwellLabel: string;
+  dwellHelp: string;
+  cooldownLabel: string;
+  cooldownHelp: string;
+  quietEnable: string;
+  quietHelp: string;
+  quietStart: string;
+  quietEnd: string;
+  quietOvernight: string;
+  styleLegend: string;
+  styleOverlay: string;
+  styleOverlayHelp: string;
+  styleNotification: string;
+  styleNotificationHelp: string;
+  presetLegend: string;
+  presetCustom: string;
+  customLabel: string;
+  customHelp: string;
+  customCount: string;
+  positionLegend: string;
+  positionCursor: string;
+  positionCursorHelp: string;
+  positionCorner: string;
+  positionCornerHelp: string;
+  captureLabel: string;
+  captureHelp: string;
+  notificationLimits: string;
+  previewLabel: string;
+  testReminder: string;
+  languageLabel: string;
+  langSystem: string;
+  langDe: string;
+  langEn: string;
+  launchLabel: string;
+  launchHelp: string;
+  launchUnsupported: string;
+  privacyTitle: string;
+  privacySections: { heading: string; body: string }[];
 }
 
 const de: Texts = {
@@ -62,10 +128,10 @@ const de: Texts = {
   consentPoints: [
     'Kamerabilder bleiben im Arbeitsspeicher. Sie werden nicht gespeichert und nicht gesendet.',
     'Alles läuft lokal auf diesem Gerät. Die App braucht zur Laufzeit keine Internetverbindung.',
-    'Du kannst die Kamera jederzeit mit „Stopp“ beenden. Die Kamera startet nur nach einem Klick von dir.',
+    'NailCue läuft danach im Hintergrund, mit einem Symbol in der Menüleiste bzw. im Infobereich. Dort kannst du die Kamera jederzeit pausieren oder stoppen. Sie startet nur nach einem Klick von dir.',
     'Die Erkennung ist ein früher Prototyp. Sie kann sich irren und zum Beispiel Kinn-Aufstützen, Trinken oder Essen mit Knabbern verwechseln.',
   ],
-  consentLimits: 'Dieser Prototyp zeigt nur die Kamera mit Hand- und Mund-Markierungen und den Abstand. Es gibt noch keine Erinnerungen.',
+  consentLimits: 'Bei einer erkannten Geste zeigt NailCue einen kurzen, ruhigen Hinweis. Wann und wie, legst du in den Einstellungen fest.',
   consentAccept: 'Zustimmen & Kamera starten',
   consentDecline: 'Abbrechen',
   declinedTitle: 'Die Kamera bleibt aus',
@@ -109,6 +175,78 @@ const de: Texts = {
   videoLabel: 'Kamerabild, gespiegelt',
   overlayLabel: 'Markierungen für Hände und Mund',
   none: '–',
+  settingsTitle: 'NailCue',
+  pause: 'Pause',
+  resume: 'Fortsetzen',
+  openDebug: 'Debug-Ansicht öffnen',
+  statusStopped: 'Kamera aus. NailCue ist gestoppt.',
+  statusStarting: 'Kamera startet …',
+  statusRunning: 'Kamera an. NailCue achtet im Hintergrund auf Gesten.',
+  statusPaused: 'Pausiert. Die Kamera ist aus.',
+  statusError: 'Die Kamera läuft nicht.',
+  errorAppBlocked: 'Der Kamerazugriff wurde für NailCue nicht erlaubt. Prüfe die Systemeinstellungen und die Berechtigung der App.',
+  errorNotFound: 'Es wurde keine passende Kamera gefunden. Schließe eine Kamera an und starte erneut.',
+  errorInUse: 'Die Kamera wird gerade von einer anderen App genutzt. Beende die andere App und starte erneut.',
+  errorOther: 'Die Kamera oder die Modelle konnten nicht gestartet werden.',
+  overlayDismiss: 'Schließen',
+  navLabel: 'Bereiche',
+  skipToContent: 'Zum Inhalt springen',
+  savedNote: 'Gespeichert',
+  valueAdjusted: 'Erlaubt sind Werte von {min} bis {max}. NailCue hat den Wert korrigiert.',
+  navSettings: 'Einstellungen',
+  navPrivacy: 'Datenschutz',
+  sectionStatus: 'Status und Steuerung',
+  sectionDetection: 'Erkennung',
+  sectionQuiet: 'Ruhezeiten',
+  sectionReminders: 'Erinnerungen',
+  sectionGeneral: 'Allgemein',
+  errorOsBlocked: 'Das Betriebssystem blockiert die Kamera für NailCue. Öffne die Systemeinstellungen, erlaube den Zugriff und starte dann erneut.',
+  sensitivityLabel: 'Empfindlichkeit',
+  sensitivityHelp: 'Ab welchem Abstand zwischen Fingerspitze und Mund die Hand als „nah“ gilt, in Augenabständen. Höher heißt empfindlicher, die Hand zählt schon aus größerem Abstand. Standard: 0,25.',
+  dwellLabel: 'Verweildauer in Sekunden',
+  dwellHelp: 'So lange muss die Hand nah am Mund bleiben, bevor ein Hinweis erscheint.',
+  cooldownLabel: 'Pause zwischen Hinweisen in Sekunden',
+  cooldownHelp: 'Nach einem Hinweis zeigt NailCue für diese Zeit keinen weiteren.',
+  quietEnable: 'Ruhezeiten verwenden',
+  quietHelp: 'In dieser Zeit zeigt NailCue keine Hinweise.',
+  quietStart: 'Beginn',
+  quietEnd: 'Ende',
+  quietOvernight: 'Die Ruhezeit reicht über Mitternacht bis zum nächsten Tag.',
+  styleLegend: 'Art des Hinweises',
+  styleOverlay: 'Dezentes Einblendfenster',
+  styleOverlayHelp: 'Erscheint kurz und verschwindet nach 8 Sekunden. Es nimmt keinen Fokus und ist nicht per Tastatur erreichbar.',
+  styleNotification: 'Systembenachrichtigung',
+  styleNotificationHelp: 'Nutzt den Benachrichtigungskanal des Betriebssystems, auch für Hilfstechnologien.',
+  presetLegend: 'Wortlaut des Hinweises',
+  presetCustom: 'Eigener Text',
+  customLabel: 'Eigener Text (höchstens 80 Zeichen)',
+  customHelp: 'Frei wählbar, auch mit Emoji. Bleibt das Feld leer, wird der freundliche Standardhinweis verwendet.',
+  customCount: 'Zeichen',
+  positionLegend: 'Position des Einblendfensters',
+  positionCursor: 'Beim Mauszeiger',
+  positionCursorHelp: 'Erscheint auf dem Bildschirm, auf dem sich der Mauszeiger gerade befindet, ohne den Fokus zu nehmen.',
+  positionCorner: 'Feste Ecke oben rechts',
+  positionCornerHelp: 'Erscheint immer oben rechts auf dem Hauptbildschirm.',
+  captureLabel: 'Einblendfenster bei Bildschirmfreigabe ausblenden',
+  captureHelp: 'Versucht, das Fenster aus Aufnahmen und Bildschirmfreigaben (z. B. Teams, Zoom) herauszuhalten. Das klappt nicht in jeder Konstellation, bitte einmal testen. Systembenachrichtigungen folgen den Einstellungen deines Betriebssystems und lassen sich nicht positionieren.',
+  notificationLimits: 'Systembenachrichtigungen erscheinen dort, wo das Betriebssystem sie anzeigt.',
+  previewLabel: 'Vorschau',
+  testReminder: 'Hinweis testen',
+  languageLabel: 'Sprache',
+  langSystem: 'Systemsprache',
+  langDe: 'Deutsch',
+  langEn: 'English',
+  launchLabel: 'Beim Anmelden starten',
+  launchHelp: 'NailCue startet dann nur im Hintergrund. Die Kamera bleibt aus, bis du auf Start klickst.',
+  launchUnsupported: 'Nur in der installierten App verfügbar, nicht im Entwicklungsmodus.',
+  privacyTitle: 'Datenschutz und Grenzen',
+  privacySections: [
+    { heading: 'Kamerabilder', body: 'Die Bilder werden nur im Arbeitsspeicher des Erkennungsfensters verarbeitet. Sie werden nicht gespeichert und nicht gesendet, auch nicht zwischen den Fenstern der App. Zwischen den Fenstern werden nur Zahlen, Status und Text ausgetauscht.' },
+    { heading: 'Alles lokal', body: 'Die Erkennungsmodelle und die Rechenbausteine sind in der App enthalten. Zur Laufzeit gibt es keine Netzwerkverbindung. Eine Inhaltsrichtlinie und ein Anfragefilter blockieren sie zusätzlich.' },
+    { heading: 'Kamera nur mit dir', body: 'Die Kamera startet erst, nachdem du zugestimmt und auf Start geklickt hast. Pause und Stopp beenden die Kamera. Das Kamerasymbol zeigt dir, wann sie läuft.' },
+    { heading: 'Was gespeichert wird', body: 'Gespeichert werden nur deine Einstellungen, in einer lokalen Datei auf diesem Gerät. Es gibt keinen Verlauf von Ereignissen.' },
+    { heading: 'Grenzen', body: 'Die Erkennung ist eine unkalibrierte Heuristik. Sie kann sich irren, Hinweise können fälschlich oder gar nicht erscheinen. NailCue ist ein Hilfsmittel zur Selbstwahrnehmung und kein Medizinprodukt.' },
+  ],
 };
 
 const en: Texts = {
@@ -117,14 +255,14 @@ const en: Texts = {
   experimental: 'Experimental heuristic, not reliable detection. NailCue is a self-awareness aid, not a medical device.',
   consentTitle: 'Before the camera starts',
   consentIntro:
-    'NailCue can use the camera to notice when a hand moves towards your mouth, so it can later show a gentle nudge. We need your consent for that.',
+    'NailCue can use the camera to notice when a hand moves towards your mouth, so it can show a gentle nudge. We need your consent for that.',
   consentPoints: [
     'Camera frames stay in memory. They are not saved and not sent anywhere.',
     'Everything runs locally on this device. The app needs no internet connection at runtime.',
-    'You can end the camera any time with “Stop”. The camera only starts after you click.',
+    'NailCue then runs in the background with an icon in the menu bar or system tray. There you can pause or stop the camera any time. It only starts after you click.',
     'Detection is an early prototype. It can be wrong, for example confusing resting your chin, drinking or eating with nail biting.',
   ],
-  consentLimits: 'This prototype only shows the camera with hand and mouth markers and the distance. There are no reminders yet.',
+  consentLimits: 'When a gesture is detected, NailCue shows a short, calm reminder. You decide when and how in the settings.',
   consentAccept: 'Agree & start camera',
   consentDecline: 'Cancel',
   declinedTitle: 'The camera stays off',
@@ -168,6 +306,78 @@ const en: Texts = {
   videoLabel: 'Camera image, mirrored',
   overlayLabel: 'Markers for hands and mouth',
   none: '–',
+  settingsTitle: 'NailCue',
+  pause: 'Pause',
+  resume: 'Resume',
+  openDebug: 'Open debug view',
+  statusStopped: 'Camera off. NailCue is stopped.',
+  statusStarting: 'Camera starting …',
+  statusRunning: 'Camera on. NailCue watches for gestures in the background.',
+  statusPaused: 'Paused. The camera is off.',
+  statusError: 'The camera is not running.',
+  errorAppBlocked: 'Camera access was not allowed for NailCue. Check the system settings and the app permission.',
+  errorNotFound: 'No suitable camera was found. Connect a camera and start again.',
+  errorInUse: 'The camera is in use by another app. Close the other app and start again.',
+  errorOther: 'The camera or the models could not be started.',
+  overlayDismiss: 'Dismiss',
+  navLabel: 'Sections',
+  skipToContent: 'Skip to content',
+  savedNote: 'Saved',
+  valueAdjusted: 'Allowed values are {min} to {max}. NailCue corrected the value.',
+  navSettings: 'Settings',
+  navPrivacy: 'Privacy',
+  sectionStatus: 'Status and controls',
+  sectionDetection: 'Detection',
+  sectionQuiet: 'Quiet hours',
+  sectionReminders: 'Reminders',
+  sectionGeneral: 'General',
+  errorOsBlocked: 'The operating system blocks the camera for NailCue. Open the system settings, allow access, then start again.',
+  sensitivityLabel: 'Sensitivity',
+  sensitivityHelp: 'How far from the mouth a fingertip still counts as “near”, in eye distances. Higher is more sensitive, the hand counts from further away. Default: 0.25.',
+  dwellLabel: 'Dwell time in seconds',
+  dwellHelp: 'How long the hand has to stay near the mouth before a reminder appears.',
+  cooldownLabel: 'Pause between reminders in seconds',
+  cooldownHelp: 'After a reminder, NailCue shows no further one for this long.',
+  quietEnable: 'Use quiet hours',
+  quietHelp: 'NailCue shows no reminders during this time.',
+  quietStart: 'Start',
+  quietEnd: 'End',
+  quietOvernight: 'The quiet period runs past midnight into the next day.',
+  styleLegend: 'Reminder style',
+  styleOverlay: 'Subtle overlay',
+  styleOverlayHelp: 'Appears briefly and disappears after 8 seconds. It does not take focus and cannot be reached by keyboard.',
+  styleNotification: 'System notification',
+  styleNotificationHelp: 'Uses the notification channel of the operating system, including for assistive technology.',
+  presetLegend: 'Reminder wording',
+  presetCustom: 'Custom text',
+  customLabel: 'Custom text (at most 80 characters)',
+  customHelp: 'Free text, emoji welcome. If left empty, the friendly default hint is used.',
+  customCount: 'characters',
+  positionLegend: 'Overlay position',
+  positionCursor: 'Near the mouse cursor',
+  positionCursorHelp: 'Appears on the display where the mouse cursor currently is, without taking focus.',
+  positionCorner: 'Fixed top-right corner',
+  positionCornerHelp: 'Always appears top right on the main display.',
+  captureLabel: 'Hide the overlay during screen sharing',
+  captureHelp: 'Tries to keep the window out of recordings and screen shares (for example Teams, Zoom). This does not work in every setup, so please test it once. System notifications follow your operating system settings and cannot be positioned.',
+  notificationLimits: 'System notifications appear wherever the operating system shows them.',
+  previewLabel: 'Preview',
+  testReminder: 'Test reminder',
+  languageLabel: 'Language',
+  langSystem: 'System language',
+  langDe: 'Deutsch',
+  langEn: 'English',
+  launchLabel: 'Launch at login',
+  launchHelp: 'NailCue then starts in the background only. The camera stays off until you click Start.',
+  launchUnsupported: 'Only available in the installed app, not in development mode.',
+  privacyTitle: 'Privacy and limits',
+  privacySections: [
+    { heading: 'Camera frames', body: 'Frames are processed in memory in the detection window only. They are never saved and never sent, not even between the windows of the app. Windows only exchange numbers, status and text.' },
+    { heading: 'Everything local', body: 'The detection models and the compute components are bundled with the app. There is no network connection at runtime. A content security policy and a request filter block it as well.' },
+    { heading: 'Camera only with you', body: 'The camera starts only after you agreed and clicked Start. Pause and Stop end the camera. The camera indicator shows when it is running.' },
+    { heading: 'What is stored', body: 'Only your settings are stored, in a local file on this device. There is no event history.' },
+    { heading: 'Limits', body: 'Detection is an uncalibrated heuristic. It can be wrong, and reminders can appear by mistake or not at all. NailCue is a self-awareness aid, not a medical device.' },
+  ],
 };
 
 export const TEXTS: Record<Lang, Texts> = { de, en };

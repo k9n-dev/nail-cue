@@ -1,0 +1,174 @@
+import { BrowserWindow, screen, type WebPreferences } from 'electron';
+import { placeOverlay, type OverlayPosition } from '@nailcue/core';
+import { join } from 'node:path';
+import type { WindowRole } from './ipc-guard';
+import { APP_ORIGIN, originOf } from './protocol';
+
+/** webContents id -> role. Assigned here when a window is created, never taken from a renderer. */
+export const roleRegistry = new Map<number, WindowRole>();
+
+const windows = new Map<WindowRole, BrowserWindow>();
+const closedListeners: Array<(role: WindowRole) => void> = [];
+
+const OVERLAY_SIZE = { width: 440, height: 150 };
+
+/** Shared hardened web preferences for every window. */
+function webPreferences(extra: WebPreferences = {}): WebPreferences {
+  return {
+    preload: join(__dirname, 'preload.cjs'),
+    contextIsolation: true,
+    nodeIntegration: false,
+    sandbox: true,
+    webSecurity: true,
+    ...extra,
+  };
+}
+
+function viewUrl(role: WindowRole): string {
+  return `${APP_ORIGIN}/index.html?view=${role}`;
+}
+
+/** Creates a window with the common hardening and registers its role. */
+function createWindow(role: WindowRole, options: Electron.BrowserWindowConstructorOptions): BrowserWindow {
+  const win = new BrowserWindow({
+    ...options,
+    webPreferences: webPreferences(options.webPreferences),
+  });
+  const id = win.webContents.id;
+  roleRegistry.set(id, role);
+  windows.set(role, win);
+
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event, url) => {
+    if (originOf(url) !== APP_ORIGIN) event.preventDefault();
+  });
+  win.webContents.on('console-message', (event) => {
+    // Forwarded to stdout so dev runs can be checked without opening DevTools.
+    console.log(`[renderer:${event.level}] ${event.message}`);
+  });
+  win.on('closed', () => {
+    roleRegistry.delete(id);
+    if (windows.get(role) === win) windows.delete(role);
+    for (const cb of closedListeners) cb(role);
+  });
+
+  void win.loadURL(viewUrl(role));
+  return win;
+}
+
+export function onWindowClosed(cb: (role: WindowRole) => void): void {
+  closedListeners.push(cb);
+}
+
+export function getWindow(role: WindowRole): BrowserWindow | undefined {
+  const win = windows.get(role);
+  return win && !win.isDestroyed() ? win : undefined;
+}
+
+/** Sends a push message to the window with `role`, if it exists. */
+export function sendTo(role: WindowRole, channel: string, payload?: unknown): void {
+  getWindow(role)?.webContents.send(channel, payload);
+}
+
+function reveal(win: BrowserWindow): void {
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+export function openSettingsWindow(): BrowserWindow {
+  const existing = getWindow('settings');
+  if (existing) {
+    reveal(existing);
+    return existing;
+  }
+  return createWindow('settings', {
+    width: 760,
+    height: 780,
+    minWidth: 520,
+    minHeight: 480,
+    title: 'NailCue',
+    backgroundColor: '#F1EBFF',
+    icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
+  });
+}
+
+/** Returns true if the window was newly created. */
+export function openDebugWindow(): { window: BrowserWindow; created: boolean } {
+  const existing = getWindow('debug');
+  if (existing) {
+    reveal(existing);
+    return { window: existing, created: false };
+  }
+  const win = createWindow('debug', {
+    width: 1000,
+    height: 760,
+    minWidth: 720,
+    minHeight: 560,
+    title: 'NailCue – Debug',
+    backgroundColor: '#F1EBFF',
+    icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
+    // Keep detection running when the window is covered.
+    webPreferences: { backgroundThrottling: false },
+  });
+  return { window: win, created: true };
+}
+
+/** The hidden engine host. Never shown; it only owns the camera and runs the detector. */
+export function createDetectorWindow(): BrowserWindow {
+  const win = createWindow('detector', {
+    show: false,
+    skipTaskbar: true,
+    width: 320,
+    height: 240,
+    webPreferences: { backgroundThrottling: false },
+  });
+  win.webContents.once('did-finish-load', () => {
+    console.log('[main] detector window loaded');
+  });
+  return win;
+}
+
+/** The overlay position for the current cursor/display situation. */
+function overlayOrigin(mode: OverlayPosition): { x: number; y: number } {
+  return placeOverlay({
+    mode,
+    cursor: screen.getCursorScreenPoint(),
+    size: OVERLAY_SIZE,
+    displays: screen.getAllDisplays(),
+    primary: screen.getPrimaryDisplay(),
+  });
+}
+
+/** Small frameless, non-focusable reminder window. Positioned on every reminder, see positionOverlay. */
+export function createOverlayWindow(mode: OverlayPosition = 'corner'): BrowserWindow {
+  return createWindow('overlay', {
+    show: false,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    hasShadow: false,
+    focusable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    acceptFirstMouse: true,
+    width: OVERLAY_SIZE.width,
+    height: OVERLAY_SIZE.height,
+    ...overlayOrigin(mode),
+  });
+}
+
+/** Re-places the overlay (near the cursor or in the corner) right before it is shown. */
+export function positionOverlay(win: BrowserWindow, mode: OverlayPosition): void {
+  const { x, y } = overlayOrigin(mode);
+  win.setBounds({ x, y, width: OVERLAY_SIZE.width, height: OVERLAY_SIZE.height });
+}
+
+/** Best effort: excludes the window from screenshots/screen sharing (macOS sharing type none, Windows WDA_EXCLUDEFROMCAPTURE). */
+export function applyCaptureExclusion(win: BrowserWindow, excluded: boolean): void {
+  win.setContentProtection(excluded);
+}

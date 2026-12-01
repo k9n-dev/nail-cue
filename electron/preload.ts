@@ -1,11 +1,43 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { IPC, type NailCueApi } from './ipc-channels';
+import { IPC, IPC_EVENTS, type NailCueApi, type Unsubscribe } from './ipc-channels';
+
+/** Subscribes to a push channel; the Electron event object is never handed to the page. */
+function listen<T>(channel: string, cb: (payload: T) => void): Unsubscribe {
+  const handler = (_event: unknown, payload: T): void => cb(payload);
+  ipcRenderer.on(channel, handler);
+  return () => {
+    ipcRenderer.removeListener(channel, handler);
+  };
+}
 
 const api: NailCueApi = {
-  requestCameraAccess: () => ipcRenderer.invoke(IPC.cameraRequestAccess),
+  settings: {
+    get: () => ipcRenderer.invoke(IPC.settingsGet),
+    set: (patch) => ipcRenderer.invoke(IPC.settingsSet, patch),
+    onChanged: (cb) => listen(IPC_EVENTS.settingsChanged, cb),
+  },
+  monitoring: {
+    get: () => ipcRenderer.invoke(IPC.monitoringGet),
+    command: (command) => ipcRenderer.invoke(IPC.monitoringCommand, command),
+    onStatus: (cb) => listen(IPC_EVENTS.monitoringStatus, cb),
+  },
+  app: {
+    info: () => ipcRenderer.invoke(IPC.appInfo),
+  },
   openCameraSettings: () => ipcRenderer.invoke(IPC.cameraOpenSystemSettings),
-  getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
-  setSettings: (patch) => ipcRenderer.invoke(IPC.settingsSet, patch),
+  openDebug: () => ipcRenderer.invoke(IPC.windowOpenDebug),
+  openSettings: () => ipcRenderer.invoke(IPC.windowOpenSettings),
+  testReminder: () => ipcRenderer.invoke(IPC.reminderTest),
+  engine: {
+    onCommand: (cb) => listen(IPC_EVENTS.engineCommand, cb),
+    sendStatus: (status) => ipcRenderer.send(IPC.engineStatus, status),
+    sendReminder: () => ipcRenderer.send(IPC.engineReminderDue),
+  },
+  overlay: {
+    onShow: (cb) => listen(IPC_EVENTS.overlayShow, cb),
+    ready: () => ipcRenderer.send(IPC.overlayReady),
+    dismiss: () => ipcRenderer.send(IPC.overlayDismiss),
+  },
 };
 
 contextBridge.exposeInMainWorld('nailcue', api);

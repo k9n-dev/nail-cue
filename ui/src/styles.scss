@@ -1,4 +1,19 @@
+/*
+ * NailCue shared styles.
+ *
+ * Two layers of custom properties:
+ *  - --nc-primary, --nc-deep, --nc-lavender, --nc-pale, --nc-white, --nc-text: the fixed brand palette
+ *    (Brand_Guidelines.md). The overlay toast uses these as they are, in every colour scheme.
+ *  - the semantic tokens below (surfaces, ink, lines, controls, states). They switch with the
+ *    colour scheme through light-dark() and are what every settings control reads.
+ *
+ * ui/src/app/contrast.test.ts parses the light-dark() pairs of this file and checks the
+ * colour pairings (WCAG 2.2 AA). Change a value here and that test tells you whether it still holds.
+ */
 :root {
+  color-scheme: light dark;
+
+  // Fixed brand palette.
   --nc-primary: #6646ff;
   --nc-deep: #37239b;
   --nc-lavender: #be8fff;
@@ -7,9 +22,37 @@
   --nc-text: #1f1740;
   --nc-danger: #b3261e;
   --nc-ok: #0b6b3a;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
-  color: var(--nc-text);
-  color-scheme: light;
+
+  // Surfaces.
+  --nc-canvas: light-dark(#fdfcff, #17132b);
+  --nc-sidebar: light-dark(#f1ebff, #110e22);
+  --nc-field: light-dark(#ffffff, #1f1a3a);
+  // Text.
+  --nc-ink: light-dark(#1f1740, #ece8fa);
+  --nc-ink-muted: light-dark(#4f4777, #b9b2d9);
+  --nc-ink-strong: light-dark(#37239b, #d6c9ff);
+  // Lines. --nc-line is decorative separation only, --nc-edge identifies controls (3:1).
+  --nc-line: light-dark(#d9cff5, #3a3360);
+  --nc-edge: light-dark(#75699f, #8e85bd);
+  // Interaction.
+  --nc-hover: light-dark(#f4f0fe, #221c42);
+  --nc-hover-strong: light-dark(#e6ddfb, #2a2350);
+  --nc-accent: light-dark(#6646ff, #a992ff);
+  --nc-accent-hover: light-dark(#5236e0, #bfaeff);
+  --nc-accent-active: light-dark(#4126b8, #d3c7ff);
+  --nc-on-accent: light-dark(#ffffff, #17132b);
+  --nc-focus: light-dark(#37239b, #e0d6ff);
+  // Status.
+  --nc-negative: light-dark(#b3261e, #ff9f98);
+  --nc-negative-bg: light-dark(#fcecea, #3a1b25);
+  --nc-positive: light-dark(#0b6b3a, #86e0ae);
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 100%;
+  color: var(--nc-ink);
+  accent-color: var(--nc-accent);
+  scrollbar-color: light-dark(#8a80b4, #7a70a8) transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 * {
@@ -18,52 +61,223 @@
 
 body {
   margin: 0;
-  background: var(--nc-pale);
+  background: var(--nc-canvas);
+  color: var(--nc-ink);
+  font-size: 1rem;
   line-height: 1.5;
 }
 
 h1,
 h2,
 h3 {
-  color: var(--nc-deep);
-  margin: 0 0 0.5rem;
+  margin: 0;
+  color: var(--nc-ink-strong);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: light-dark(#d9cff5, #4a3d8f);
+  color: var(--nc-ink);
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
+  color: inherit;
 }
+
+// ---- Text fields and select ------------------------------------------------------------------
+
+input[type='text'],
+input[type='number'],
+input[type='time'],
+select {
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--nc-edge);
+  border-radius: 8px;
+  background: var(--nc-field);
+  color: var(--nc-ink);
+
+  &:hover:not(:disabled) {
+    border-color: var(--nc-ink);
+    background: var(--nc-hover);
+  }
+
+  &:disabled {
+    border-style: dashed;
+    border-color: var(--nc-line);
+    background: transparent;
+    color: var(--nc-ink-muted);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-width: 2px;
+    border-color: var(--nc-negative);
+  }
+}
+
+input[type='number'] {
+  inline-size: 8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='time'] {
+  min-inline-size: 7.5rem;
+}
+
+select {
+  cursor: pointer;
+  min-inline-size: 12rem;
+}
+
+// ---- Checkbox, radio, range ------------------------------------------------------------------
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+input[type='range'] {
+  min-block-size: 2.75rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+label {
+  font-weight: 600;
+}
+
+// ---- Buttons ---------------------------------------------------------------------------------
 
 button {
-  border: 2px solid var(--nc-primary);
-  border-radius: 12px;
-  padding: 0.6rem 1.1rem;
-  background: var(--nc-white);
-  color: var(--nc-deep);
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--nc-edge);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nc-ink);
+  font-weight: 600;
   cursor: pointer;
-  min-height: 44px;
+
+  &:hover:not(:disabled) {
+    border-color: var(--nc-ink);
+    background: var(--nc-hover-strong);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--nc-line);
+  }
+
+  &:disabled {
+    border-style: dashed;
+    border-color: var(--nc-line);
+    color: var(--nc-ink-muted);
+    cursor: not-allowed;
+  }
 
   &.primary {
-    background: var(--nc-primary);
-    color: var(--nc-white);
+    border-color: var(--nc-accent);
+    background: var(--nc-accent);
+    color: var(--nc-on-accent);
+
+    &:hover:not(:disabled) {
+      border-color: var(--nc-accent-hover);
+      background: var(--nc-accent-hover);
+    }
+
+    &:active:not(:disabled) {
+      border-color: var(--nc-accent-active);
+      background: var(--nc-accent-active);
+    }
   }
 
+  // Destructive action: outlined, so it does not shout. The text label carries the meaning.
   &.danger {
-    background: var(--nc-danger);
-    border-color: var(--nc-danger);
-    color: var(--nc-white);
-    font-weight: 700;
+    border-color: var(--nc-negative);
+    color: var(--nc-negative);
+
+    &:hover:not(:disabled) {
+      background: var(--nc-negative-bg);
+      border-color: var(--nc-negative);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--nc-negative-bg);
+      border-width: 2.5px;
+    }
   }
 }
+
+// ---- Focus -----------------------------------------------------------------------------------
 
 :focus-visible {
-  outline: 3px solid var(--nc-deep);
-  outline-offset: 3px;
+  outline: 3px solid var(--nc-focus);
+  outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
+// Colour changes on interaction, only when the user has not asked for less motion.
+@media (prefers-reduced-motion: no-preference) {
+  input,
+  select,
+  button {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+}
+
+// ---- User preferences ------------------------------------------------------------------------
+
+@media (prefers-contrast: more) {
+  :root {
+    --nc-ink-muted: var(--nc-ink);
+    --nc-edge: var(--nc-ink);
+    --nc-line: var(--nc-ink-muted);
+  }
+
+  :focus-visible {
+    outline-width: 4px;
+  }
+}
+
+@media (forced-colors: active) {
+  button,
+  input[type='text'],
+  input[type='number'],
+  input[type='time'],
+  select {
+    border: 2px solid ButtonText;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  button.primary {
+    border-color: Highlight;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight;
   }
 }

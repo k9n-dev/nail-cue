@@ -1,0 +1,241 @@
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  COOLDOWN_SECONDS_RANGE,
+  CUSTOM_WORDING_MAX_LENGTH,
+  DWELL_SECONDS_RANGE,
+  PRESET_TEXTS,
+  reminderText,
+  THRESHOLD_RANGE,
+  type LanguageSetting,
+  type NailCueSettings,
+  type OverlayPosition,
+  type ReminderPreset,
+  type ReminderStyle,
+} from '@nailcue/core';
+import { Consent } from '../consent/consent';
+import { TEXTS, type Texts } from '../i18n';
+import { Privacy } from '../privacy/privacy';
+import { MonitoringService } from '../services/monitoring.service';
+import { SettingsService } from '../services/settings.service';
+import { minutesToTime, timeToMinutes } from './time-of-day';
+
+type Page = 'settings' | 'privacy';
+type NumberKey = 'dwellSeconds' | 'cooldownSeconds';
+/** How long the "saved" note stays, in ms. Long enough to read, short enough not to linger. */
+const SAVE_NOTE_MS = 4000;
+type StatusShape = Record<'stopped' | 'starting' | 'running' | 'paused' | 'error', string>;
+
+/** Settings window: consent step first, then status/controls, all settings and the privacy page. */
+@Component({
+  selector: 'nc-settings',
+  imports: [Consent, Privacy],
+  templateUrl: './settings.html',
+  styleUrl: './settings.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Settings implements OnInit {
+  protected readonly settings = inject(SettingsService);
+  protected readonly monitoring = inject(MonitoringService);
+
+  private readonly destroyRef = inject(DestroyRef);
+  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected readonly page = signal<Page>('settings');
+  /** Text of the polite status region. Empty means nothing to announce. */
+  protected readonly saveStatus = signal('');
+  /** Inline notes for number fields whose entry was outside the allowed range. */
+  protected readonly fieldNotes = signal<Record<NumberKey, string | null>>({ dwellSeconds: null, cooldownSeconds: null });
+  protected readonly thresholdRange = THRESHOLD_RANGE;
+  protected readonly dwellRange = DWELL_SECONDS_RANGE;
+  protected readonly cooldownRange = COOLDOWN_SECONDS_RANGE;
+  protected readonly customMax = CUSTOM_WORDING_MAX_LENGTH;
+  protected readonly presets: readonly Exclude<ReminderPreset, 'custom'>[] = ['fingers', 'pause', 'hands', 'breath'];
+  /** Shape (not colour) that repeats the monitoring state. Decorative, the text carries the meaning. */
+  protected readonly shapes: StatusShape = { stopped: '○', starting: '◐', running: '●', paused: '❚❚', error: '▲' };
+
+  /** Live values while a field is being edited, before it is committed on change. */
+  private readonly thresholdDraft = signal<number | null>(null);
+  private readonly customDraft = signal<string | null>(null);
+
+  protected readonly thresholdShown = computed(() => this.thresholdDraft() ?? this.settings.settings().threshold);
+  protected readonly customShown = computed(() => this.customDraft() ?? this.settings.settings().customWording);
+  protected readonly preview = computed(() => {
+    const s = this.settings.settings();
+    return reminderText({ reminderPreset: s.reminderPreset, customWording: this.customShown() }, this.settings.language());
+  });
+  protected readonly customLength = computed(() => Array.from(this.customShown()).length);
+  protected readonly overnight = computed(() => {
+    const q = this.settings.settings().quietHours;
+    return q.startMinute > q.endMinute;
+  });
+
+  protected get t(): Texts {
+    return TEXTS[this.settings.language()];
+  }
+
+  ngOnInit(): void {
+    void this.monitoring.load();
+    this.destroyRef.onDestroy(() => {
+      if (this.saveTimer) clearTimeout(this.saveTimer);
+    });
+  }
+
+  /** Skip link: moves focus to the main region without touching the URL (the app runs under a custom protocol). */
+  protected focusContent(event: Event, content: HTMLElement): void {
+    event.preventDefault();
+    content.focus();
+  }
+
+  /** Persists a patch and then shows one short, polite confirmation. */
+  private async save(patch: Partial<NailCueSettings>): Promise<void> {
+    await this.settings.update(patch);
+    this.saveStatus.set(this.t.savedNote);
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.saveStatus.set(''), SAVE_NOTE_MS);
+  }
+
+  protected clearNote(key: NumberKey): void {
+    if (this.fieldNotes()[key]) this.fieldNotes.update((n) => ({ ...n, [key]: null }));
+  }
+
+  protected async onAccepted(): Promise<void> {
+    await this.settings.giveConsent();
+    await this.monitoring.start();
+  }
+
+  protected presetText(preset: Exclude<ReminderPreset, 'custom'>): string {
+    return PRESET_TEXTS[this.settings.language()][preset];
+  }
+
+  protected timeValue(minutes: number): string {
+    return minutesToTime(minutes);
+  }
+
+  protected statusText(): string {
+    const t = this.t;
+    switch (this.monitoring.status().state) {
+      case 'stopped':
+        return t.statusStopped;
+      case 'starting':
+        return t.statusStarting;
+      case 'running':
+        return t.statusRunning;
+      case 'paused':
+        return t.statusPaused;
+      case 'error':
+        return t.statusError;
+    }
+  }
+
+  protected errorText(): string | null {
+    const s = this.monitoring.status();
+    if (s.state !== 'error') return null;
+    if (s.errorSource === 'detector') return this.t.errorDetector;
+    switch (s.errorKind) {
+      case 'os-blocked':
+        return this.t.errorOsBlocked;
+      case 'app-blocked':
+        return this.t.errorAppBlocked;
+      case 'not-found':
+        return this.t.errorNotFound;
+      case 'in-use':
+        return this.t.errorInUse;
+      default:
+        return this.t.errorOther;
+    }
+  }
+
+  protected show(page: Page): void {
+    this.page.set(page);
+  }
+
+  protected onThresholdInput(event: Event): void {
+    this.thresholdDraft.set(Number((event.target as HTMLInputElement).value));
+  }
+
+  protected async onThresholdChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    this.thresholdDraft.set(null);
+    await this.save({ threshold: Number(input.value) });
+    input.value = String(this.settings.settings().threshold);
+  }
+
+  /** Commits a number field; the stored (sanitised) value is written back into the input. */
+  protected async onNumberChange(key: NumberKey, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const value = input.valueAsNumber;
+    const range = key === 'dwellSeconds' ? this.dwellRange : this.cooldownRange;
+    const outOfRange = !Number.isFinite(value) || value < range.min || value > range.max;
+    this.fieldNotes.update((n) => ({
+      ...n,
+      [key]: outOfRange ? this.t.valueAdjusted.replace('{min}', String(range.min)).replace('{max}', String(range.max)) : null,
+    }));
+    if (Number.isFinite(value)) await this.save({ [key]: value });
+    input.value = String(this.settings.settings()[key]);
+  }
+
+  protected setQuietEnabled(event: Event): Promise<void> {
+    const isEnabled = (event.target as HTMLInputElement).checked;
+    return this.save({ quietHours: { ...this.settings.settings().quietHours, isEnabled } });
+  }
+
+  protected async onQuietTime(key: 'startMinute' | 'endMinute', event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const minutes = timeToMinutes(input.value);
+    if (minutes !== null) {
+      await this.save({ quietHours: { ...this.settings.settings().quietHours, [key]: minutes } });
+    }
+    input.value = minutesToTime(this.settings.settings().quietHours[key]);
+  }
+
+  protected setStyle(reminderStyle: ReminderStyle): Promise<void> {
+    return this.save({ reminderStyle });
+  }
+
+  protected setPosition(overlayPosition: OverlayPosition): Promise<void> {
+    return this.save({ overlayPosition });
+  }
+  protected setCaptureExclusion(event: Event): Promise<void> {
+    return this.save({ excludeOverlayFromCapture: (event.target as HTMLInputElement).checked });
+  }
+  protected setPreset(reminderPreset: ReminderPreset): Promise<void> {
+    return this.save({ reminderPreset });
+  }
+
+  protected onCustomInput(event: Event): void {
+    this.customDraft.set((event.target as HTMLInputElement).value);
+  }
+
+  protected async onCustomChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    // Typing a text selects it, so the field is usable without a second click on the radio button.
+    const typed = input.value.trim() !== '';
+    await this.save(typed ? { customWording: input.value, reminderPreset: 'custom' } : { customWording: input.value });
+    this.customDraft.set(null);
+    input.value = this.settings.settings().customWording;
+  }
+
+  protected setLanguage(event: Event): Promise<void> {
+    return this.save({ language: (event.target as HTMLSelectElement).value as LanguageSetting });
+  }
+
+  protected setLaunch(event: Event): Promise<void> {
+    return this.save({ launchAtLogin: (event.target as HTMLInputElement).checked });
+  }
+
+  protected current(): NailCueSettings {
+    return this.settings.settings();
+  }
+
+  protected testReminder(): void {
+    void window.nailcue?.testReminder();
+  }
+
+  protected openSystemSettings(): void {
+    void window.nailcue?.openCameraSettings();
+  }
+
+  protected openDebug(): void {
+    void window.nailcue?.openDebug();
+  }
+}

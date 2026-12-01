@@ -1,0 +1,6 @@
+<div class="toast" [class.visible]="visible()" role="status" aria-live="polite">
+  @if (visible()) {
+    <p class="text">{{ text() }}</p>
+    <button type="button" (click)="dismiss()">{{ t.overlayDismiss }}</button>
+  }
+</div>

@@ -18,31 +18,30 @@
     <p class="indicator" role="status" aria-live="polite" [class.live]="detection.cameraState() === 'on'">
       <span class="dot" aria-hidden="true"></span>
       @switch (detection.phase()) {
-        @case ('requesting') { {{ t.starting }} }
         @case ('loading') { {{ t.loadingModels }} }
         @case ('starting') { {{ t.starting }} }
         @default { {{ detection.cameraState() === 'on' ? t.cameraOn : t.cameraOff }} }
       }
     </p>
 
-    @if (busy) {
+    @if (monitoring.active()) {
       <button type="button" class="danger stop" (click)="stop()">{{ t.stop }}</button>
     } @else {
       <button type="button" class="primary" (click)="start()">{{ t.start }}</button>
     }
     <p class="privacy">{{ t.privacyReminder }}</p>
 
-    @if (detection.phase() === 'denied') {
+    @if (monitoring.status().errorKind === 'os-blocked') {
       <div class="alert" role="alert">
         <h2>{{ t.permissionDeniedTitle }}</h2>
         <p>{{ t.permissionDeniedBody }}</p>
         <button type="button" (click)="openSettings()">{{ t.openSettings }}</button>
       </div>
     }
-    @if (detection.phase() === 'error') {
+    @if (monitoring.status().state === 'error' && monitoring.status().errorKind !== 'os-blocked') {
       <div class="alert" role="alert">
         <h2>{{ t.errorTitle }}</h2>
-        <p>{{ detection.errorKind() === 'detector' ? t.errorDetector : t.errorCamera }}</p>
+        <p>{{ errorText() }}</p>
       </div>
     }
   </section>
@@ -80,9 +79,9 @@
       <input
         id="threshold"
         type="range"
-        min="0.2"
-        max="2"
-        step="0.05"
+        [min]="range.min"
+        [max]="range.max"
+        [step]="range.step"
         [value]="settings.threshold()"
         (input)="onThreshold($event)"
         aria-describedby="threshold-help"
