@@ -1,14 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import {
   COOLDOWN_SECONDS_RANGE,
+  counterSummary,
   CUSTOM_WORDING_MAX_LENGTH,
   DWELL_SECONDS_RANGE,
+  EMPTY_COUNTER,
   PRESET_TEXTS,
   reminderText,
   THRESHOLD_RANGE,
   type LanguageSetting,
   type NailCueSettings,
   type OverlayPosition,
+  type ReminderCounter,
   type ReminderPreset,
   type ReminderStyle,
 } from '@nailcue/core';
@@ -52,6 +55,10 @@ export class Settings implements OnInit {
   protected readonly notificationsBlocked = computed(
     () => this.notificationStatus() === 'blocked' && this.settings.settings().reminderStyle === 'notification',
   );
+  /** Mirror of the counter kept in main. Shown as plain text, deliberately not a live region. */
+  protected readonly counter = signal<ReminderCounter>(EMPTY_COUNTER);
+  protected readonly confirmingReset = signal(false);
+  protected readonly counterText = computed(() => counterSummary(this.counter(), this.settings.language()));
   protected readonly thresholdRange = THRESHOLD_RANGE;
   protected readonly dwellRange = DWELL_SECONDS_RANGE;
   protected readonly cooldownRange = COOLDOWN_SECONDS_RANGE;
@@ -89,6 +96,7 @@ export class Settings implements OnInit {
   ngOnInit(): void {
     void this.monitoring.load();
     void this.loadNotificationStatus();
+    void this.loadCounter();
     this.destroyRef.onDestroy(() => {
       if (this.saveTimer) clearTimeout(this.saveTimer);
     });
@@ -253,6 +261,34 @@ export class Settings implements OnInit {
     this.notificationStatus.set(await api.status());
   }
 
+  private async loadCounter(): Promise<void> {
+    const api = window.nailcue?.counter;
+    if (!api) return;
+    this.destroyRef.onDestroy(api.onChanged((c) => this.counter.set(c)));
+    this.counter.set(await api.get());
+  }
+  protected askReset(): void {
+    this.confirmingReset.set(true);
+    // The question replaces the button, so focus moves to the safe choice (Cancel).
+    setTimeout(() => document.getElementById('counter-reset-cancel')?.focus());
+  }
+  protected cancelReset(): void {
+    this.confirmingReset.set(false);
+    setTimeout(() => document.getElementById('counter-reset')?.focus());
+  }
+  protected async confirmReset(): Promise<void> {
+    const api = window.nailcue?.counter;
+    if (api) this.counter.set(await api.reset());
+    this.confirmingReset.set(false);
+    this.announce(this.t.counterResetDone);
+    setTimeout(() => document.getElementById('counter-reset')?.focus());
+  }
+  /** One short, polite message in the shared status region. */
+  private announce(message: string): void {
+    this.saveStatus.set(message);
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.saveStatus.set(''), SAVE_NOTE_MS);
+  }
   protected openNotificationSettings(): void {
     void window.nailcue?.notifications.openSystemSettings();
   }

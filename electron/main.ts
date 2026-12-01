@@ -1,6 +1,6 @@
 import { app, session } from 'electron';
 import { join } from 'node:path';
-import { broadcastSettings, broadcastStatus, registerIpc } from './ipc';
+import { broadcastCounter, broadcastSettings, broadcastStatus, registerIpc } from './ipc';
 import {
   getStatus,
   hostWindowClosed,
@@ -8,6 +8,7 @@ import {
   runCommand,
   showDebug,
 } from './monitoring';
+import { onCounterChange, readCounter } from './counter-store';
 import { installPermissionHandlers } from './permissions';
 import { registerAppProtocol, registerPrivilegedScheme } from './protocol';
 import { overlayWindowClosed, resolveUiLanguage } from './reminders';
@@ -47,7 +48,7 @@ const trayActions: TrayActions = {
 };
 
 function refreshTray(): void {
-  updateTray(getStatus(), resolveUiLanguage(readSettings()), trayActions);
+  updateTray(getStatus(), resolveUiLanguage(readSettings()), readCounter(), trayActions);
 }
 
 function onSettingsChanged(): void {
@@ -79,6 +80,11 @@ if (!app.requestSingleInstanceLock()) {
     });
 
     registerIpc(onSettingsChanged);
+    // Live updates: windows get the new counter, the tray menu shows the new summary.
+    onCounterChange(() => {
+      broadcastCounter();
+      refreshTray();
+    });
     onMonitoringChange(() => {
       broadcastStatus();
       refreshTray();
@@ -94,7 +100,7 @@ if (!app.requestSingleInstanceLock()) {
     // Before any window exists, so no window is ever capturable against the user's choice.
     setCaptureExclusion(settings.excludeWindowsFromCapture);
 
-    createTray(getStatus(), resolveUiLanguage(settings), trayActions);
+    createTray(getStatus(), resolveUiLanguage(settings), readCounter(), trayActions);
     createDetectorWindow();
     if (!settings.consentGiven) openSettingsWindow();
 

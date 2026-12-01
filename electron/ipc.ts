@@ -18,6 +18,7 @@ import {
   showDebug,
 } from './monitoring';
 import type { HostRole } from './monitoring-state';
+import { clearCounter, readCounter } from './counter-store';
 import { openCameraSettings, openNotificationSettings } from './permissions';
 import { getNotificationStatus, hideOverlay, overlayRendererReady, showReminder } from './reminders';
 import { applyLaunchAtLogin, isLaunchAtLoginSupported, patchSettings, readSettings } from './settings-store';
@@ -112,7 +113,10 @@ export function registerIpc(onSettingsChanged: SettingsChangeHandler): void {
   handle(IPC.windowOpenSettings, () => {
     openSettingsWindow();
   });
-  handle(IPC.reminderTest, () => showReminder(readSettings()));
+  handle(IPC.counterGet, () => readCounter());
+  handle(IPC.counterReset, () => clearCounter());
+  // The test button shows a reminder but is never counted.
+  handle(IPC.reminderTest, () => showReminder(readSettings(), 'test'));
   handle<AppInfo>(IPC.appInfo, () => ({
     language: resolveLanguage(readSettings().language, app.getLocale()),
     launchAtLoginSupported: isLaunchAtLoginSupported(),
@@ -123,7 +127,7 @@ export function registerIpc(onSettingsChanged: SettingsChangeHandler): void {
     if (isHostRole(role) && isEngineStatus(status)) handleEngineStatus(role, status);
   });
   listen(IPC.engineReminderDue, (role) => {
-    if (isHostRole(role) && acceptsReminderFrom(role)) showReminder(readSettings());
+    if (isHostRole(role) && acceptsReminderFrom(role)) showReminder(readSettings(), 'detection');
   });
   listen(IPC.overlayReady, () => overlayRendererReady());
   listen(IPC.overlayDismiss, () => hideOverlay());
@@ -137,4 +141,5 @@ export function broadcastToWindows(channel: string, payload: unknown): void {
 }
 
 export const broadcastSettings = (): void => broadcastToWindows(IPC_EVENTS.settingsChanged, readSettings());
+export const broadcastCounter = (): void => broadcastToWindows(IPC_EVENTS.counterChanged, readCounter());
 export const broadcastStatus = (): void => broadcastToWindows(IPC_EVENTS.monitoringStatus, getStatus());

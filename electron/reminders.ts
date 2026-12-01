@@ -1,5 +1,13 @@
 import { app, BrowserWindow, Notification } from 'electron';
-import { reminderText, resolveLanguage, type Language, type NailCueSettings, type OverlayPosition } from '@nailcue/core';
+import {
+  reminderText,
+  resolveLanguage,
+  type Language,
+  type NailCueSettings,
+  type OverlayPosition,
+  type ReminderSource,
+} from '@nailcue/core';
+import { recordReminder } from './counter-store';
 import { IPC_EVENTS, type OverlayPayload } from './ipc-channels';
 import { mainTexts } from './main-texts';
 import { nextNotificationStatus, type NotificationOutcome, type NotificationStatus } from './notification-status';
@@ -118,10 +126,14 @@ export function overlayWindowClosed(): void {
   hideTimer = null;
 }
 
-/** Shows a reminder in the style chosen in the settings. Text only, never any image data. */
-export function showReminder(settings: NailCueSettings): void {
+/**
+ * Shows a reminder in the style chosen in the settings. Text only, never any image data.
+ * A detection reminder is counted once, whether it ends up as notification or as overlay fallback.
+ */
+export function showReminder(settings: NailCueSettings, source: ReminderSource): void {
   const lang = resolveUiLanguage(settings);
   const text = reminderText(settings, lang);
   if (settings.reminderStyle === 'notification') showNotification(text, lang, settings);
   else showOverlay(text, lang, settings);
+  recordReminder(source, settings);
 }

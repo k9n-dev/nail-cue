@@ -59,6 +59,27 @@
               </div>
             }
             <p class="help">{{ t.privacyReminder }}</p>
+            <div class="counter" role="group" aria-labelledby="counter-title" aria-describedby="counter-note">
+              <h3 id="counter-title">{{ t.counterTitle }}</h3>
+              <p class="counter-line">
+                <span>{{ t.counterIntro }}</span>
+                <strong id="counter-value" class="counter-value">{{ counterText() }}</strong>
+              </p>
+              <p id="counter-note" class="help">{{ t.counterNote }}</p>
+              @if (confirmingReset()) {
+                <div class="counter-confirm" role="group" aria-labelledby="counter-question">
+                  <p id="counter-question">{{ t.counterResetQuestion }}</p>
+                  <div class="actions">
+                    <button id="counter-reset-cancel" type="button" (click)="cancelReset()">{{ t.counterResetCancel }}</button>
+                    <button type="button" class="danger" (click)="confirmReset()">{{ t.counterResetConfirm }}</button>
+                  </div>
+                </div>
+              } @else {
+                <button id="counter-reset" type="button" [disabled]="counter().total === 0" (click)="askReset()">
+                  {{ t.counterReset }}
+                </button>
+              }
+            </div>
           </section>
 
           <section aria-labelledby="detection-title">
