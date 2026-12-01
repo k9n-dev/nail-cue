@@ -17,3 +17,6 @@ _site/
 NailCue_Press_Kit/Project/
 NailCue_Press_Kit/Store/Store_Listing_EN.txt
 NailCue_Press_Kit/README_DE.txt
+
+# Local Kiro IDE config (steering, hooks, settings), kept locally only
+.kiro/
