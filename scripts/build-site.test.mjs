@@ -16,6 +16,13 @@ describe('site build', () => {
     expect(substitute('{{REPO_URL}}/releases {{REPO}} {{VERSION}}', values)).toBe('https://github.com/o/r/releases o/r 1.2.3');
   });
 
+  it('provides an absolute site url from homepage, with a GitHub Pages default', () => {
+    expect(buildValues({ repo: 'o/r', version: '1.0.0', siteUrl: 'https://nailcue.k9n.dev/' }).SITE_URL).toBe('https://nailcue.k9n.dev');
+    expect(values.SITE_URL).toBe('https://o.github.io/r');
+    expect(() => buildValues({ repo: 'o/r', version: '1.0.0', siteUrl: 'http://x.dev' })).toThrow(/https/);
+    expect(() => buildValues({ repo: 'o/r', version: '1.0.0', siteUrl: 'https://x.dev/"><script>' })).toThrow();
+  });
+
   it('rejects unknown placeholders', () => {
     expect(() => substitute('{{NOPE}}', values)).toThrow(/Unknown/);
     expect(() => substitute('{{ bad }}', values)).toThrow(/left over/);
