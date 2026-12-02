@@ -4,6 +4,7 @@ import {
   effectiveRange,
   effectiveResolution,
   HISTORY_RETENTION_DAYS,
+  isLegacyReminderData,
   MAX_HOUR_COUNT,
   movingAverage,
   niceMax,
@@ -42,12 +43,13 @@ const series = (counts: number[]): ReminderHistory => {
 describe('sanitizeStoredReminderData (migration)', () => {
   const now = at(2026, 12, 20);
 
-  it('reads an old file without days: keeps total and since, empty history', () => {
-    expect(sanitizeStoredReminderData({ total: 12, since: '2026-11-20' }, now)).toEqual({
-      total: 12,
-      since: '2026-11-20',
-      days: {},
-    });
+  it('resets an old file without days once, so total and history always match', () => {
+    const old = { total: 12, since: '2026-11-20' };
+    expect(isLegacyReminderData(old)).toBe(true);
+    expect(sanitizeStoredReminderData(old, now)).toEqual({ total: 0, since: null, days: {} });
+    expect(isLegacyReminderData({ total: 0, since: null, days: {} })).toBe(false);
+    expect(isLegacyReminderData({ total: 3, since: '2026-12-01', days: hist({ '2026-12-01': 3 }) })).toBe(false);
+    expect(isLegacyReminderData({})).toBe(false);
   });
 
   it.each([null, undefined, 'x', 5, []])('falls back to empty for %j', (raw) => {
@@ -117,11 +119,11 @@ describe('recordReminderEvent', () => {
     expect(second.days['2026-12-03']?.reduce((a, b) => a + b, 0)).toBe(2);
   });
 
-  it('keeps total 12 and since from an old file and adds one bucket', () => {
+  it('starts from zero after an old file and adds one bucket', () => {
     const old = sanitizeStoredReminderData({ total: 12, since: '2026-11-20' }, at(2026, 12, 3));
     const next = recordReminderEvent(old, at(2026, 12, 3, 9));
-    expect(next.total).toBe(13);
-    expect(next.since).toBe('2026-11-20');
+    expect(next.total).toBe(1);
+    expect(next.since).toBe('2026-12-03');
     expect(next.days).toEqual({ '2026-12-03': expect.any(Array) });
     expect(next.days['2026-12-03']?.[9]).toBe(1);
   });
