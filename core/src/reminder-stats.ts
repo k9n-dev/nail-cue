@@ -116,8 +116,20 @@ export function sanitizeReminderHistory(raw: unknown, now: Date): ReminderHistor
   return result;
 }
 
-/** Repairs a stored file. Old files without `days` migrate to an empty history. */
+/**
+ * True for a file from before the history existed: it has a total but no `days`. Its reminders
+ * carry no day or hour, so total and history would never match.
+ */
+export function isLegacyReminderData(raw: unknown): boolean {
+  if (typeof raw !== 'object' || raw === null) return false;
+  const days = (raw as Record<string, unknown>)['days'];
+  const hasDays = typeof days === 'object' && days !== null && !Array.isArray(days);
+  return !hasDays && sanitizeReminderCounter(raw).total > 0;
+}
+
+/** Repairs a stored file. A legacy file (total without history) is reset once, see above. */
 export function sanitizeStoredReminderData(raw: unknown, now: Date): StoredReminderData {
+  if (isLegacyReminderData(raw)) return resetStoredReminderData();
   const counter = sanitizeReminderCounter(raw);
   const days =
     counter.total === 0 || typeof raw !== 'object' || raw === null

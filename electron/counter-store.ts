@@ -1,6 +1,7 @@
 import Store from 'electron-store';
 import {
   countsTowardsCounter,
+  isLegacyReminderData,
   recordReminderEvent,
   resetStoredReminderData,
   sanitizeReminderCounter,
@@ -17,10 +18,20 @@ import {
  * first day and an hourly history (reminders per local hour and day, kept for three years): no
  * per-event timestamps, no minutes or seconds. Stored locally, never sent anywhere.
  */
-const store = new Store<StoredReminderData>({
-  name: 'reminder-counter',
-  defaults: { total: 0, since: null, days: {} },
-});
+// No `defaults`: electron-store would merge an empty `days` into an old file and hide that the
+// file predates the history.
+const store = new Store<StoredReminderData>({ name: 'reminder-counter' });
+
+/**
+ * Reads the file through the sanitizer. A file from before the history existed is reset once and
+ * the reset is persisted, so total and history match from then on.
+ */
+function load(now: Date = new Date()): StoredReminderData {
+  const raw: unknown = store.store;
+  const data = sanitizeStoredReminderData(raw, now);
+  if (isLegacyReminderData(raw)) store.store = data;
+  return data;
+}
 
 let listener: ((counter: ReminderCounter) => void) | null = null;
 
@@ -31,12 +42,12 @@ export function onCounterChange(cb: (counter: ReminderCounter) => void): void {
 
 /** Reads through sanitizeReminderCounter, so a hand-edited file can never yield invalid values. */
 export function readCounter(): ReminderCounter {
-  return sanitizeReminderCounter(store.store);
+  return sanitizeReminderCounter(load());
 }
 
 /** The hourly history, repaired and pruned. Old files without it yield an empty history. */
 export function readHistory(now: Date = new Date()): ReminderHistory {
-  return sanitizeStoredReminderData(store.store, now).days;
+  return load(now).days;
 }
 
 /** Persists total, first day and history; listeners only ever see the counter part. */
@@ -54,7 +65,7 @@ export function recordReminder(
   now: Date = new Date(),
 ): void {
   if (!countsTowardsCounter(source, settings.quietHours, now)) return;
-  write(recordReminderEvent(sanitizeStoredReminderData(store.store, now), now));
+  write(recordReminderEvent(load(now), now));
 }
 
 /** Resets the total, the first day and the whole history. */
