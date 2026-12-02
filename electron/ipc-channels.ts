@@ -2,7 +2,14 @@
  * Typed IPC contract (Milestone 2) shared by main, preload and (via a d.ts) the UI.
  * Only numbers, status values, settings and text cross IPC. Frames and images never do.
  */
-import type { CameraErrorKind, Language, NailCueSettings, ReminderCounter, UpdateMode } from '@nailcue/core';
+import type {
+  CameraErrorKind,
+  Language,
+  NailCueSettings,
+  ReminderCounter,
+  ReminderHistory,
+  UpdateMode,
+} from '@nailcue/core';
 import type { WindowRole } from './ipc-guard';
 import type { NotificationStatus } from './notification-status';
 
@@ -30,6 +37,7 @@ export const IPC = {
   updateOpenRelease: 'update:openRelease',
   counterGet: 'counter:get',
   counterReset: 'counter:reset',
+  statsGet: 'stats:get',
 } as const;
 
 /** Push channels (main -> renderer). */
@@ -41,7 +49,12 @@ export const IPC_EVENTS = {
   notificationStatus: 'notifications:statusChanged',
   updateStatus: 'update:statusChanged',
   counterChanged: 'counter:changed',
+  navigate: 'window:navigate',
 } as const;
+
+/** Pages of the settings window that can be opened directly (tray, URL parameter, push). */
+export const SETTINGS_PAGES = ['settings', 'statistics', 'privacy'] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number];
 
 /** Which window roles may use which channel. Enforced in main with isTrustedSender. */
 export const CHANNEL_ROLES: Record<string, readonly WindowRole[]> = {
@@ -66,6 +79,8 @@ export const CHANNEL_ROLES: Record<string, readonly WindowRole[]> = {
   // Only the settings window reads or resets the counter. Counting happens in main, never via IPC.
   [IPC.counterGet]: ['settings'],
   [IPC.counterReset]: ['settings'],
+  // Read-only: the history is written in main only (recordReminder), never via IPC.
+  [IPC.statsGet]: ['settings'],
 };
 
 export type MonitoringState = 'stopped' | 'starting' | 'running' | 'paused' | 'error';
@@ -160,6 +175,14 @@ export interface NailCueApi {
     /** Sets the counter back to zero. Main accepts this from the settings window only. */
     reset(): Promise<ReminderCounter>;
     onChanged(cb: (counter: ReminderCounter) => void): Unsubscribe;
+  };
+  stats: {
+    /** Hourly reminder history (local days, 24 counts each). Read-only. */
+    get(): Promise<ReminderHistory>;
+  };
+  navigation: {
+    /** Main asks the settings window to show a page (e.g. from the tray menu). */
+    onShow(cb: (page: SettingsPage) => void): Unsubscribe;
   };
   openCameraSettings(): Promise<void>;
   openDebug(): Promise<void>;

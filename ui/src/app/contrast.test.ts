@@ -91,6 +91,11 @@ const uiPairs: [string, string, string][] = [
   ['focus ring on sidebar', 'focus', 'sidebar'],
   ['focus ring on hover row', 'focus', 'hover'],
   ['focus ring on hover-strong (nav hover)', 'focus', 'hover-strong'],
+  ['statistics chart: bars (accent) on canvas', 'accent', 'canvas'],
+  ['statistics chart: moving-average line on canvas', 'ink-strong', 'canvas'],
+  // Where the line crosses a bar, the canvas-coloured halo separates them (line vs halo is the pair above).
+  ['statistics chart: line halo (canvas) on bars', 'canvas', 'accent'],
+  ['statistics chart: axis line on canvas', 'edge', 'canvas'],
   ['negative border on canvas', 'negative', 'canvas'],
   ['negative border on negative background', 'negative', 'negative-bg'],
 ];

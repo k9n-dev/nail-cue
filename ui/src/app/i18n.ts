@@ -141,6 +141,51 @@ export interface Texts {
   counterResetConfirm: string;
   counterResetCancel: string;
   counterResetDone: string;
+  navStatistics: string;
+  statsTitle: string;
+  statsPeriodLegend: string;
+  statsPeriodLabel: string;
+  statsPresetToday: string;
+  statsPreset7d: string;
+  statsPreset30d: string;
+  statsPreset90d: string;
+  statsPresetYear: string;
+  statsPresetAll: string;
+  statsPresetCustom: string;
+  statsFrom: string;
+  statsTo: string;
+  statsResolutionLegend: string;
+  statsResDay: string;
+  statsResMonth: string;
+  statsResYear: string;
+  statsDayUnavailable: string;
+  statsFiguresTitle: string;
+  statsTotal: string;
+  statsSum: string;
+  statsAvgDay: string;
+  statsAvgHour: string;
+  statsPeak: string;
+  statsNoPeak: string;
+  statsRange: string;
+  statsTrendDown: string;
+  statsTrendUp: string;
+  statsTrendUpNoPercent: string;
+  statsTrendSimilar: string;
+  statsTrendInsufficient: string;
+  statsTrendCaveat: string;
+  statsEmpty: string;
+  statsNoteSince: string;
+  statsNoteOlder: string;
+  statsNoteZero: string;
+  statsChartTitle: string;
+  statsChartDesc: string;
+  statsChartDescPeak: string;
+  statsChartAvg: string;
+  statsTableLabel: string;
+  statsTableCaption: string;
+  statsColPeriod: string;
+  statsColCount: string;
+  statsAnnounce: string;
   privacyTitle: string;
   privacySections: { heading: string; body: string }[];
 }
@@ -286,17 +331,62 @@ const de: Texts = {
   counterIntro: 'So oft hat NailCue dich bisher erinnert:',
   counterNote: 'Gezählt werden nur echte Hinweise. „Hinweis testen“ und Ruhezeiten zählen nicht. Die Zahl sagt nichts darüber, ob du geknabbert hättest, und die Erkennung kann sich irren.',
   counterReset: 'Zähler zurücksetzen',
-  counterResetQuestion: 'Zähler wirklich auf 0 setzen? Das lässt sich nicht rückgängig machen.',
+  counterResetQuestion: 'Zähler und Verlauf wirklich löschen und auf 0 setzen? Das lässt sich nicht rückgängig machen.',
   counterResetConfirm: 'Ja, zurücksetzen',
   counterResetCancel: 'Abbrechen',
   counterResetDone: 'Zähler zurückgesetzt',
+  navStatistics: 'Statistiken',
+  statsTitle: 'Statistiken',
+  statsPeriodLegend: 'Zeitraum',
+  statsPeriodLabel: 'Zeitraum wählen',
+  statsPresetToday: 'Heute',
+  statsPreset7d: 'Letzte 7 Tage',
+  statsPreset30d: 'Letzte 30 Tage',
+  statsPreset90d: 'Letzte 90 Tage',
+  statsPresetYear: 'Dieses Jahr',
+  statsPresetAll: 'Seit Beginn des Verlaufs',
+  statsPresetCustom: 'Eigener Zeitraum',
+  statsFrom: 'Von',
+  statsTo: 'Bis',
+  statsResolutionLegend: 'Auflösung des Diagramms',
+  statsResDay: 'Pro Tag',
+  statsResMonth: 'Pro Monat',
+  statsResYear: 'Pro Jahr',
+  statsDayUnavailable: 'Pro Tag ist nur bis 366 Tage möglich. Für diesen Zeitraum zeigt NailCue Monate.',
+  statsFiguresTitle: 'Kennzahlen',
+  statsTotal: 'Gesamt (Erinnerungszähler)',
+  statsSum: 'Erinnerungen im Zeitraum',
+  statsAvgDay: 'Durchschnitt pro Tag',
+  statsAvgHour: 'Durchschnitt pro Stunde',
+  statsPeak: 'Höchster Tag',
+  statsNoPeak: 'keiner',
+  statsRange: 'Ausgewertet: {from} bis {to} ({days} Tage)',
+  statsTrendDown: 'Trend: In der zweiten Hälfte des Zeitraums gab es im Schnitt {percent} % weniger Erinnerungen pro Tag als in der ersten ({second} statt {first}).',
+  statsTrendUp: 'Trend: In der zweiten Hälfte des Zeitraums gab es im Schnitt {percent} % mehr Erinnerungen pro Tag als in der ersten ({second} statt {first}).',
+  statsTrendUpNoPercent: 'Trend: In der ersten Hälfte des Zeitraums gab es keine Erinnerungen, in der zweiten im Schnitt {second} pro Tag.',
+  statsTrendSimilar: 'Trend: Die Zahl der Erinnerungen pro Tag ist in beiden Hälften des Zeitraums ähnlich ({first} und {second}).',
+  statsTrendInsufficient: 'Trend: Für einen Trend braucht es mindestens 14 Tage im Zeitraum.',
+  statsTrendCaveat: 'Die Zahl der Erinnerungen misst nicht, ob du das Knabbern verhindert hast. Sie zeigt nur, wie oft die Erkennung angeschlagen hat.',
+  statsEmpty: 'Noch kein Verlauf. Er beginnt mit der nächsten Erinnerung.',
+  statsNoteSince: 'Der Verlauf beginnt am {date}.',
+  statsNoteOlder: 'Davor gab es {count} Erinnerungen, die nur im Gesamtzähler stehen.',
+  statsNoteZero: 'Tage, an denen die Erkennung nicht lief, zählen als 0.',
+  statsChartTitle: 'Verlauf der Erinnerungen',
+  statsChartDesc: 'Säulendiagramm, Auflösung {resolution}, {from} bis {to}: {sum} Erinnerungen insgesamt.',
+  statsChartDescPeak: 'Höchster Wert: {peak} am {day}.',
+  statsChartAvg: 'Gestrichelte Linie: gleitender Durchschnitt über 7 Tage.',
+  statsTableLabel: 'Tabelle mit den Werten des Diagramms',
+  statsTableCaption: 'Erinnerungen im gewählten Zeitraum',
+  statsColPeriod: 'Zeitraum',
+  statsColCount: 'Anzahl',
+  statsAnnounce: '{period}: {sum} Erinnerungen',
   privacyTitle: 'Datenschutz und Grenzen',
   privacySections: [
     { heading: 'Kamerabilder', body: 'Die Bilder werden nur im Arbeitsspeicher des Erkennungsfensters verarbeitet. Sie werden nicht gespeichert und nicht gesendet, auch nicht zwischen den Fenstern der App. Zwischen den Fenstern werden nur Zahlen, Status und Text ausgetauscht.' },
     { heading: 'Alles lokal', body: 'Die Erkennungsmodelle und die Rechenbausteine sind in der App enthalten. Die Erkennung braucht kein Netzwerk. Die Fenster der App können keine Verbindung aufbauen, eine Inhaltsrichtlinie und ein Anfragefilter blockieren das. Die einzige Ausnahme ist die Update-Prüfung.' },
     { heading: 'Update-Prüfung', body: 'Wenn du sie nicht ausschaltest, fragt der Hauptprozess der App beim Start und danach einmal täglich bei GitHub nach der neuesten Version. Kontaktiert werden nur GitHub-Server, ohne Anmeldung und ohne Cookies. NailCue speichert dazu nichts und sendet nichts über dich, außer was eine HTTPS-Anfrage technisch enthält (zum Beispiel deine IP-Adresse). Ausschalten kannst du sie in den Einstellungen unter „Auf Updates prüfen“. Kamerabilder sind nie beteiligt.' },
     { heading: 'Kamera nur mit dir', body: 'Die Kamera startet erst, nachdem du zugestimmt und auf Start geklickt hast. Pause und Stopp beenden die Kamera. Das Kamerasymbol zeigt dir, wann sie läuft.' },
-    { heading: 'Was gespeichert wird', body: 'Gespeichert werden deine Einstellungen und der Erinnerungszähler (eine Gesamtzahl und der Tag der ersten gezählten Erinnerung), jeweils in lokalen Dateien auf diesem Gerät. Es gibt keinen Verlauf von Ereignissen und keine Uhrzeiten einzelner Erinnerungen. Du kannst den Zähler in den Einstellungen zurücksetzen. Er wird nirgendwohin gesendet.' },
+    { heading: 'Was gespeichert wird', body: 'Gespeichert werden deine Einstellungen, der Erinnerungszähler (eine Gesamtzahl und der Tag der ersten gezählten Erinnerung) und für die Statistiken, wie viele Erinnerungen pro Stunde und Tag gezeigt wurden, jeweils in lokalen Dateien auf diesem Gerät. Einzelne Ereignisse, Minuten oder Sekunden und Bilder werden nicht gespeichert. Die Zählwerte werden drei Jahre aufbewahrt, ältere fallen weg. Zurücksetzen in den Einstellungen löscht Zähler und Verlauf. Nichts davon wird irgendwohin gesendet.' },
     { heading: 'Grenzen', body: 'Die Erkennung ist eine unkalibrierte Heuristik. Sie kann sich irren, Hinweise können fälschlich oder gar nicht erscheinen. NailCue ist ein Hilfsmittel zur Selbstwahrnehmung und kein Medizinprodukt.' },
   ],
 };
@@ -442,17 +532,62 @@ const en: Texts = {
   counterIntro: 'Reminders so far:',
   counterNote: 'Only real reminders are counted. “Test reminder” and quiet hours do not count. The number does not tell whether you would have bitten, and detection can be wrong.',
   counterReset: 'Reset counter',
-  counterResetQuestion: 'Really set the counter to 0? This cannot be undone.',
+  counterResetQuestion: 'Really delete the counter and the history and set the counter to 0? This cannot be undone.',
   counterResetConfirm: 'Yes, reset',
   counterResetCancel: 'Cancel',
   counterResetDone: 'Counter reset',
+  navStatistics: 'Statistics',
+  statsTitle: 'Statistics',
+  statsPeriodLegend: 'Period',
+  statsPeriodLabel: 'Choose period',
+  statsPresetToday: 'Today',
+  statsPreset7d: 'Last 7 days',
+  statsPreset30d: 'Last 30 days',
+  statsPreset90d: 'Last 90 days',
+  statsPresetYear: 'This year',
+  statsPresetAll: 'Since the history began',
+  statsPresetCustom: 'Custom period',
+  statsFrom: 'From',
+  statsTo: 'To',
+  statsResolutionLegend: 'Chart resolution',
+  statsResDay: 'Per day',
+  statsResMonth: 'Per month',
+  statsResYear: 'Per year',
+  statsDayUnavailable: 'Per day is only available up to 366 days. For this period NailCue shows months.',
+  statsFiguresTitle: 'Key figures',
+  statsTotal: 'Total (reminder counter)',
+  statsSum: 'Reminders in the period',
+  statsAvgDay: 'Average per day',
+  statsAvgHour: 'Average per hour',
+  statsPeak: 'Highest day',
+  statsNoPeak: 'none',
+  statsRange: 'Evaluated: {from} to {to} ({days} days)',
+  statsTrendDown: 'Trend: In the second half of the period there were on average {percent}% fewer reminders per day than in the first ({second} instead of {first}).',
+  statsTrendUp: 'Trend: In the second half of the period there were on average {percent}% more reminders per day than in the first ({second} instead of {first}).',
+  statsTrendUpNoPercent: 'Trend: There were no reminders in the first half of the period, and on average {second} per day in the second.',
+  statsTrendSimilar: 'Trend: The number of reminders per day is similar in both halves of the period ({first} and {second}).',
+  statsTrendInsufficient: 'Trend: A trend needs at least 14 days in the period.',
+  statsTrendCaveat: 'The number of reminders does not measure whether you stopped biting. It only shows how often detection triggered.',
+  statsEmpty: 'No history yet. It starts with the next reminder.',
+  statsNoteSince: 'The history begins on {date}.',
+  statsNoteOlder: 'Before that there were {count} reminders, which are only in the total counter.',
+  statsNoteZero: 'Days on which detection did not run count as 0.',
+  statsChartTitle: 'Reminders over time',
+  statsChartDesc: 'Bar chart, resolution {resolution}, {from} to {to}: {sum} reminders in total.',
+  statsChartDescPeak: 'Highest value: {peak} on {day}.',
+  statsChartAvg: 'Dashed line: moving average over 7 days.',
+  statsTableLabel: 'Table with the values of the chart',
+  statsTableCaption: 'Reminders in the chosen period',
+  statsColPeriod: 'Period',
+  statsColCount: 'Count',
+  statsAnnounce: '{period}: {sum} reminders',
   privacyTitle: 'Privacy and limits',
   privacySections: [
     { heading: 'Camera frames', body: 'Frames are processed in memory in the detection window only. They are never saved and never sent, not even between the windows of the app. Windows only exchange numbers, status and text.' },
     { heading: 'Everything local', body: 'The detection models and the compute components are bundled with the app. Detection needs no network. The app windows cannot open any connection, a content security policy and a request filter block that. The only exception is the update check.' },
     { heading: 'Update check', body: 'Unless you turn it off, the main process of the app asks GitHub for the latest version at startup and then once a day. Only GitHub servers are contacted, without login and without cookies. NailCue stores nothing about it and sends nothing about you beyond what an HTTPS request technically contains (for example your IP address). You can turn it off in the settings under "Check for updates". Camera frames are never involved.' },
     { heading: 'Camera only with you', body: 'The camera starts only after you agreed and clicked Start. Pause and Stop end the camera. The camera indicator shows when it is running.' },
-    { heading: 'What is stored', body: 'Your settings and the reminder counter (one total and the day of the first counted reminder) are stored, each in a local file on this device. There is no event history and no times of individual reminders. You can reset the counter in the settings. It is never sent anywhere.' },
+    { heading: 'What is stored', body: 'Stored are your settings, the reminder counter (one total and the day of the first counted reminder) and, for the statistics, how many reminders were shown per hour and day, each in a local file on this device. Single events, minutes or seconds and images are not stored. The counts are kept for three years, older ones are dropped. Resetting in the settings deletes the counter and the history. None of it is ever sent anywhere.' },
     { heading: 'Limits', body: 'Detection is an uncalibrated heuristic. It can be wrong, and reminders can appear by mistake or not at all. NailCue is a self-awareness aid, not a medical device.' },
   ],
 };

@@ -1,0 +1,31 @@
+<div class="chart">
+  <div class="y-axis" aria-hidden="true">
+    <span>{{ max() }}</span>
+    <span>0</span>
+  </div>
+  <svg
+    role="img"
+    [attr.aria-labelledby]="titleId()"
+    [attr.aria-describedby]="descId()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+    preserveAspectRatio="none"
+  >
+    <g class="grid">
+      <line x1="0" [attr.x2]="width()" y1="0" y2="0" />
+      <line x1="0" [attr.x2]="width()" y1="50" y2="50" />
+    </g>
+    @for (bar of bars(); track $index) {
+      <rect class="bar" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.w" [attr.height]="bar.h" />
+    }
+    <line class="axis" x1="0" [attr.x2]="width()" [attr.y1]="height" [attr.y2]="height" />
+    @if (line()) {
+      <polyline class="avg-halo" [attr.points]="line()" />
+      <polyline class="avg" [attr.points]="line()" />
+    }
+  </svg>
+  <div class="x-axis" aria-hidden="true">
+    <span>{{ xLabels().first }}</span>
+    <span>{{ xLabels().middle }}</span>
+    <span>{{ xLabels().last }}</span>
+  </div>
+</div>

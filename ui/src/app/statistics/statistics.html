@@ -1,0 +1,142 @@
+<section aria-labelledby="stats-title">
+  <h2 id="stats-title">{{ t.statsTitle }}</h2>
+
+  <div class="controls">
+    <fieldset>
+      <legend>{{ t.statsPeriodLegend }}</legend>
+      <div class="field">
+        <label for="stats-period">{{ t.statsPeriodLabel }}</label>
+        <select id="stats-period" [value]="preset()" (change)="onPreset($event)">
+          @for (p of presets; track p) {
+            <option [value]="p" [selected]="preset() === p">{{ presetName(p) }}</option>
+          }
+        </select>
+      </div>
+      @if (preset() === 'custom') {
+        <div class="dates">
+          <div class="field">
+            <label for="stats-from">{{ t.statsFrom }}</label>
+            <input
+              id="stats-from"
+              type="date"
+              [value]="customFrom()"
+              [min]="minDate()"
+              [max]="maxDate()"
+              (change)="onCustom('from', $event)"
+            />
+          </div>
+          <div class="field">
+            <label for="stats-to">{{ t.statsTo }}</label>
+            <input
+              id="stats-to"
+              type="date"
+              [value]="customTo()"
+              [min]="minDate()"
+              [max]="maxDate()"
+              (change)="onCustom('to', $event)"
+            />
+          </div>
+        </div>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ t.statsResolutionLegend }}</legend>
+      <div class="radios">
+        @for (r of resolutions; track r) {
+          <div class="choice">
+            <input
+              [id]="'stats-res-' + r"
+              type="radio"
+              name="stats-resolution"
+              [checked]="resolution() === r"
+              [disabled]="r === 'day' && !dayAvailable()"
+              [attr.aria-describedby]="r === 'day' && !dayAvailable() ? 'stats-day-hint' : null"
+              (change)="onResolution(r)"
+            />
+            <label [for]="'stats-res-' + r">{{ resolutionName(r) }}</label>
+          </div>
+        }
+      </div>
+      @if (!dayAvailable()) {
+        <p id="stats-day-hint" class="help">{{ t.statsDayUnavailable }}</p>
+      }
+    </fieldset>
+  </div>
+
+  <h3>{{ t.statsFiguresTitle }}</h3>
+  <dl class="figures">
+    <div>
+      <dt>{{ t.statsTotal }}</dt>
+      <dd>{{ totalText() }}</dd>
+    </div>
+    @if (summary(); as s) {
+      <div>
+        <dt>{{ t.statsSum }}</dt>
+        <dd>{{ num(s.sum) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t.statsAvgDay }}</dt>
+        <dd>{{ num(s.avgPerDay) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t.statsAvgHour }}</dt>
+        <dd>{{ num(s.avgPerHour) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t.statsPeak }}</dt>
+        <dd>{{ peakText() }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (summary()) {
+    <p class="help">{{ rangeText() }}</p>
+    <p class="trend">{{ trendText() }}</p>
+    <p class="help">{{ t.statsTrendCaveat }}</p>
+
+    <h3 id="stats-chart-title">{{ t.statsChartTitle }}</h3>
+    <p id="stats-chart-desc" class="help">{{ chartDescription() }}</p>
+    <nc-stats-chart
+      [buckets]="chartBuckets()"
+      [average]="chartAverage()"
+      titleId="stats-chart-title"
+      descId="stats-chart-desc"
+    />
+    @if (showAverageLegend()) {
+      <p class="help">{{ t.statsChartAvg }}</p>
+    }
+
+    <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="t.statsTableLabel">
+      <table>
+        <caption>{{ t.statsTableCaption }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ t.statsColPeriod }}</th>
+            <th scope="col" class="num">{{ t.statsColCount }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of tableRows(); track row.key) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td class="num">{{ num(row.count) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="empty">{{ t.statsEmpty }}</p>
+  }
+
+  <div class="notes">
+    @if (historyNote()) {
+      <p class="help">{{ historyNote() }}</p>
+    }
+    @if (olderOnlyNote()) {
+      <p class="help">{{ olderOnlyNote() }}</p>
+    }
+    <p class="help">{{ t.statsNoteZero }}</p>
+  </div>
+</section>

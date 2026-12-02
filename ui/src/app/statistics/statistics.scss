@@ -1,0 +1,188 @@
+:host {
+  display: block;
+}
+
+section {
+  margin-block-start: 2.25rem;
+}
+
+h2 {
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--nc-line);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h3 {
+  margin-block: 1.75rem 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0.5rem 0 0;
+  max-inline-size: 62ch;
+}
+
+.help {
+  margin-block-start: 0.25rem;
+  color: var(--nc-ink-muted);
+  font-size: 0.875rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-block-start: 1rem;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-start: 0.5rem;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+input[type='date'] {
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--nc-edge);
+  border-radius: 8px;
+  background: var(--nc-field);
+  color: var(--nc-ink);
+}
+
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+
+  > div {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--nc-line);
+    border-radius: 8px;
+  }
+
+  dt {
+    color: var(--nc-ink-muted);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--nc-ink-strong);
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.trend {
+  font-weight: 600;
+}
+
+.empty {
+  margin-block-start: 1.5rem;
+  font-weight: 600;
+}
+
+nc-stats-chart {
+  margin-block-start: 0.75rem;
+}
+
+.table-scroll {
+  max-block-size: 18rem;
+  margin-block-start: 1.25rem;
+  overflow: auto;
+  border: 1px solid var(--nc-line);
+  border-radius: 8px;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  padding: 0.5rem 0.75rem;
+  color: var(--nc-ink-strong);
+  font-weight: 700;
+  text-align: start;
+}
+
+th,
+td {
+  padding: 0.35rem 0.75rem;
+  border-block-start: 1px solid var(--nc-line);
+  text-align: start;
+}
+
+thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--nc-canvas);
+  color: var(--nc-ink-strong);
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+.num {
+  text-align: end;
+}
+
+.notes {
+  margin-block-start: 1.5rem;
+}
+
+@media (forced-colors: active) {
+  input[type='date'] {
+    border: 2px solid ButtonText;
+  }
+
+  .figures > div,
+  .table-scroll {
+    border-color: CanvasText;
+  }
+
+  th,
+  td {
+    border-color: GrayText;
+  }
+}

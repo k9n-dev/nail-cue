@@ -1,0 +1,94 @@
+:host {
+  display: block;
+}
+
+// Grid: y labels | plot, then the x labels under the plot. Labels are real HTML text, so they keep
+// their size when the plot is stretched (preserveAspectRatio="none").
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 11rem auto;
+  column-gap: 0.5rem;
+  color: var(--nc-ink-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: end;
+  line-height: 1;
+}
+
+svg {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.x-axis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
+}
+
+.grid line {
+  stroke: var(--nc-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.axis {
+  stroke: var(--nc-edge);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.bar {
+  fill: var(--nc-accent);
+}
+
+// The halo in canvas colour keeps the dashed line readable where it crosses a bar.
+.avg-halo,
+.avg {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.avg-halo {
+  stroke: var(--nc-canvas);
+  stroke-width: 5;
+}
+
+.avg {
+  stroke: var(--nc-ink-strong);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+@media (forced-colors: active) {
+  .bar {
+    fill: Highlight;
+  }
+
+  .avg {
+    stroke: CanvasText;
+  }
+
+  .avg-halo {
+    stroke: Canvas;
+  }
+
+  .grid line {
+    stroke: GrayText;
+  }
+
+  .axis {
+    stroke: CanvasText;
+  }
+}

@@ -45,6 +45,7 @@ const trayActions: TrayActions = {
   pause: () => void runCommand('pause'),
   stop: () => void runCommand('stop'),
   openSettings: () => void openSettingsWindow(),
+  openStatistics: () => void openSettingsWindow('statistics'),
   openDebug: () => showDebug(),
   quit: () => app.quit(),
 };

@@ -78,6 +78,7 @@ NailCue checks for new versions at startup (after about 30 seconds) and then onc
 - Quiet hours (default 22:00 to 07:00, may span midnight, off by default). Nothing is evaluated during quiet hours.
 - Reminder style and wording: presets or your own text (max. 80 characters), with preview and a test reminder.
 - Reminder counter: how often NailCue has reminded you so far, shown in the settings sidebar, the settings page and the tray menu, resettable in the settings. It counts reminders only; it does not measure whether biting was prevented.
+- Statistics page (sidebar and tray menu "Statistics …"): reminders per day, month or year for a period you choose, averages per day and per hour, and a chart of the history with a trend, so you can see whether the habit improves. The chart comes with a table of the same values.
 - Language (system, German, English) and launch at login (only effective in the installed app).
 
 ### Reminder styles
@@ -92,7 +93,7 @@ NailCue checks for new versions at startup (after about 30 seconds) and then onc
 - Detection needs no network. This is enforced technically: the Content-Security-Policy allows `connect-src 'self'` and the main process blocks every request from the app windows except to the bundled app. MediaPipe tries to send telemetry to a Google host by itself, that request is blocked.
 - The only exception is the update check, see below.
 - Models (`hand_landmarker.task`, `face_landmarker.task`) and the WASM runtime are bundled locally. The one-time model download (`pnpm run models`) only happens when building from source.
-- Stored are your settings and a local reminder counter (one total plus the day of the first counted reminder, resettable in the settings). No images, no history, no event log, no times of individual reminders.
+- Stored are your settings, a local reminder counter (one total plus the day of the first counted reminder) and, for the statistics, how many reminders were shown per hour and day. All of it stays in local files on this device and is never sent anywhere. No images, no single events, no minutes or seconds. The counts are kept for 3 years; resetting in the settings deletes the counter and the history.
 - **Update check:** unless you turn it off, the main process contacts only GitHub (`api.github.com`, and for automatic updates `github.com` and GitHub's release asset hosts) at startup and once a day. No login, no cookies, nothing stored, and nothing sent about you beyond what an HTTPS request technically contains (for example your IP address). The app windows still cannot reach any host: the request filter allows these hosts for main-process requests only. Camera frames are never involved.
 
 ## Limitations

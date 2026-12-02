@@ -16,15 +16,22 @@ import {
   type ReminderPreset,
   type ReminderStyle,
 } from '@nailcue/core';
-import type { NotificationStatus, UpdateStatus } from '../../../../electron/ipc-channels';
+import type { NotificationStatus, SettingsPage, UpdateStatus } from '../../../../electron/ipc-channels';
 import { Consent } from '../consent/consent';
 import { TEXTS, type Texts } from '../i18n';
 import { Privacy } from '../privacy/privacy';
+import { Statistics } from '../statistics/statistics';
 import { MonitoringService } from '../services/monitoring.service';
 import { SettingsService } from '../services/settings.service';
 import { minutesToTime, timeToMinutes } from './time-of-day';
 
-type Page = 'settings' | 'privacy';
+type Page = SettingsPage;
+/** Pages the main process may open directly. Mirrors SETTINGS_PAGES in electron/ipc-channels.ts (type-only import here). */
+const PAGES: readonly Page[] = ['settings', 'statistics', 'privacy'];
+
+function isPage(value: unknown): value is Page {
+  return typeof value === 'string' && (PAGES as readonly string[]).includes(value);
+}
 type NumberKey = 'dwellSeconds' | 'cooldownSeconds';
 /** How long the "saved" note stays, in ms. Long enough to read, short enough not to linger. */
 const SAVE_NOTE_MS = 4000;
@@ -33,7 +40,7 @@ type StatusShape = Record<'stopped' | 'starting' | 'running' | 'paused' | 'error
 /** Settings window: consent step first, then status/controls, all settings and the privacy page. */
 @Component({
   selector: 'nc-settings',
-  imports: [Consent, Privacy],
+  imports: [Consent, Privacy, Statistics],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,7 +52,7 @@ export class Settings implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-  protected readonly page = signal<Page>('settings');
+  protected readonly page = signal<Page>(this.initialPage());
   /** Text of the polite status region. Empty means nothing to announce. */
   protected readonly saveStatus = signal('');
   /** Inline notes for number fields whose entry was outside the allowed range. */
@@ -109,7 +116,14 @@ export class Settings implements OnInit {
     void this.loadNotificationStatus();
     void this.loadUpdateStatus();
     void this.loadCounter();
+    // The tray can ask an open window to switch page. Focus moves to the content so it is not lost.
+    const unsubscribeNavigation = window.nailcue?.navigation.onShow((page) => {
+      if (!isPage(page)) return;
+      this.page.set(page);
+      setTimeout(() => document.getElementById('content')?.focus());
+    });
     this.destroyRef.onDestroy(() => {
+      unsubscribeNavigation?.();
       if (this.saveTimer) clearTimeout(this.saveTimer);
     });
   }
@@ -334,8 +348,13 @@ export class Settings implements OnInit {
     this.announce(this.t.counterResetDone);
     setTimeout(() => document.getElementById('counter-reset')?.focus());
   }
+  /** Page from `?page=` (set by main when the tray opens a specific page), validated against the whitelist. */
+  private initialPage(): Page {
+    const requested = new URLSearchParams(location.search).get('page');
+    return isPage(requested) ? requested : 'settings';
+  }
   /** One short, polite message in the shared status region. */
-  private announce(message: string): void {
+  protected announce(message: string): void {
     this.saveStatus.set(message);
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.saveStatus.set(''), SAVE_NOTE_MS);
