@@ -2,6 +2,7 @@ import { BrowserWindow, nativeTheme, screen, type WebPreferences } from 'electro
 import { placeOverlay, type OverlayPosition } from '@nailcue/core';
 import { join } from 'node:path';
 import type { WindowRole } from './ipc-guard';
+import { IPC_EVENTS, SETTINGS_PAGES, type SettingsPage } from './ipc-channels';
 import { APP_ORIGIN, originOf } from './protocol';
 
 /** webContents id -> role. Assigned here when a window is created, never taken from a renderer. */
@@ -33,12 +34,17 @@ function webPreferences(extra: WebPreferences = {}): WebPreferences {
   };
 }
 
-function viewUrl(role: WindowRole): string {
-  return `${APP_ORIGIN}/index.html?view=${role}`;
+function viewUrl(role: WindowRole, page?: SettingsPage): string {
+  const pageParam = role === 'settings' && page && SETTINGS_PAGES.includes(page) ? `&page=${page}` : '';
+  return `${APP_ORIGIN}/index.html?view=${role}${pageParam}`;
 }
 
 /** Creates a window with the common hardening and registers its role. */
-function createWindow(role: WindowRole, options: Electron.BrowserWindowConstructorOptions): BrowserWindow {
+function createWindow(
+  role: WindowRole,
+  options: Electron.BrowserWindowConstructorOptions,
+  page?: SettingsPage,
+): BrowserWindow {
   const win = new BrowserWindow({
     ...options,
     webPreferences: webPreferences(options.webPreferences),
@@ -62,7 +68,7 @@ function createWindow(role: WindowRole, options: Electron.BrowserWindowConstruct
     for (const cb of closedListeners) cb(role);
   });
 
-  void win.loadURL(viewUrl(role));
+  void win.loadURL(viewUrl(role, page));
   return win;
 }
 
@@ -86,21 +92,27 @@ function reveal(win: BrowserWindow): void {
   win.focus();
 }
 
-export function openSettingsWindow(): BrowserWindow {
+/** Opens the settings window, optionally directly on `page` (new window: URL, existing: push). */
+export function openSettingsWindow(page?: SettingsPage): BrowserWindow {
   const existing = getWindow('settings');
   if (existing) {
     reveal(existing);
+    if (page) sendTo('settings', IPC_EVENTS.navigate, page);
     return existing;
   }
-  return createWindow('settings', {
-    width: 760,
-    height: 780,
-    minWidth: 520,
-    minHeight: 480,
-    title: 'NailCue',
-    backgroundColor: windowBackground(),
-    icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
-  });
+  return createWindow(
+    'settings',
+    {
+      width: 760,
+      height: 780,
+      minWidth: 520,
+      minHeight: 480,
+      title: 'NailCue',
+      backgroundColor: windowBackground(),
+      icon: join(__dirname, '..', '..', 'assets', 'icons', 'icon.png'),
+    },
+    page,
+  );
 }
 
 /** Returns true if the window was newly created. */

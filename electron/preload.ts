@@ -40,6 +40,12 @@ const api: NailCueApi = {
     reset: () => ipcRenderer.invoke(IPC.counterReset),
     onChanged: (cb) => listen(IPC_EVENTS.counterChanged, cb),
   },
+  stats: {
+    get: () => ipcRenderer.invoke(IPC.statsGet),
+  },
+  navigation: {
+    onShow: (cb) => listen(IPC_EVENTS.navigate, cb),
+  },
   openCameraSettings: () => ipcRenderer.invoke(IPC.cameraOpenSystemSettings),
   openDebug: () => ipcRenderer.invoke(IPC.windowOpenDebug),
   openSettings: () => ipcRenderer.invoke(IPC.windowOpenSettings),

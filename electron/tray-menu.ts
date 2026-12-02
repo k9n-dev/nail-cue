@@ -9,6 +9,7 @@ export interface TrayActions {
   pause(): void;
   stop(): void;
   openSettings(): void;
+  openStatistics(): void;
   openDebug(): void;
   quit(): void;
 }
@@ -37,6 +38,7 @@ export function buildMenuTemplate(
     { label: t.stop, enabled: canStop(status.state), click: actions.stop },
     { type: 'separator' },
     { label: t.settings, click: actions.openSettings },
+    { label: t.statistics, click: actions.openStatistics },
     { label: t.debug, click: actions.openDebug },
     { type: 'separator' },
     { label: t.quit, click: actions.quit },

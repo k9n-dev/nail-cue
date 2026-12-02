@@ -18,7 +18,7 @@ import {
   showDebug,
 } from './monitoring';
 import type { HostRole } from './monitoring-state';
-import { clearCounter, readCounter } from './counter-store';
+import { clearCounter, readCounter, readHistory } from './counter-store';
 import { openCameraSettings, openNotificationSettings } from './permissions';
 import { getNotificationStatus, hideOverlay, overlayRendererReady, showReminder } from './reminders';
 import { applyLaunchAtLogin, isLaunchAtLoginSupported, patchSettings, readSettings } from './settings-store';
@@ -119,6 +119,7 @@ export function registerIpc(onSettingsChanged: SettingsChangeHandler): void {
   });
   handle(IPC.counterGet, () => readCounter());
   handle(IPC.counterReset, () => clearCounter());
+  handle(IPC.statsGet, () => readHistory());
   // The test button shows a reminder but is never counted.
   handle(IPC.reminderTest, () => showReminder(readSettings(), 'test'));
   handle<AppInfo>(IPC.appInfo, () => ({

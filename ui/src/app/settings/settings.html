@@ -12,6 +12,11 @@
               </button>
             </li>
             <li>
+              <button type="button" [attr.aria-current]="page() === 'statistics' ? 'page' : null" (click)="show('statistics')">
+                {{ t.navStatistics }}
+              </button>
+            </li>
+            <li>
               <button type="button" [attr.aria-current]="page() === 'privacy' ? 'page' : null" (click)="show('privacy')">
                 {{ t.navPrivacy }}
               </button>
@@ -34,6 +39,8 @@
 
         @if (page() === 'privacy') {
           <nc-privacy />
+        } @else if (page() === 'statistics') {
+          <nc-statistics (announced)="announce($event)" />
         } @else {
           <section aria-labelledby="status-title">
             <h2 id="status-title">{{ t.sectionStatus }}</h2>

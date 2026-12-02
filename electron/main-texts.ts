@@ -10,6 +10,7 @@ export interface MainTexts {
   pause: string;
   stop: string;
   settings: string;
+  statistics: string;
   debug: string;
   quit: string;
   notificationTitle: string;
@@ -35,6 +36,7 @@ const de: MainTexts = {
   pause: 'Pausieren',
   stop: 'Stoppen',
   settings: 'Einstellungen …',
+  statistics: 'Statistiken …',
   debug: 'Debug-Ansicht …',
   quit: 'NailCue beenden',
   notificationTitle: 'NailCue',
@@ -60,6 +62,7 @@ const en: MainTexts = {
   pause: 'Pause',
   stop: 'Stop',
   settings: 'Settings …',
+  statistics: 'Statistics …',
   debug: 'Debug view …',
   quit: 'Quit NailCue',
   notificationTitle: 'NailCue',

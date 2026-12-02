@@ -7,6 +7,7 @@ const actions: TrayActions = {
   pause: vi.fn(),
   stop: vi.fn(),
   openSettings: vi.fn(),
+  openStatistics: vi.fn(),
   openDebug: vi.fn(),
   quit: vi.fn(),
 };
@@ -24,5 +25,19 @@ describe('buildMenuTemplate', () => {
   it('shows a neutral line while nothing was counted', () => {
     const items = buildMenuTemplate(running, 'en', { total: 0, since: null }, actions);
     expect(items[1]).toEqual({ label: 'No reminders counted yet', enabled: false });
+  });
+
+  it.each([
+    ['de', 'Einstellungen …', 'Statistiken …', 'Debug-Ansicht …'],
+    ['en', 'Settings …', 'Statistics …', 'Debug view …'],
+  ] as const)('lists settings, statistics, debug in that order (%s)', (lang, settings, statistics, debug) => {
+    const items = buildMenuTemplate(running, lang, { total: 1, since: '2026-12-03' }, actions);
+    const labels = items.map((item) => item.label);
+    expect(labels.indexOf(statistics)).toBe(labels.indexOf(settings) + 1);
+    expect(labels.indexOf(debug)).toBe(labels.indexOf(statistics) + 1);
+    const item = items.find((i) => i.label === statistics);
+    expect(item?.enabled).not.toBe(false);
+    (item?.click as () => void)();
+    expect(actions.openStatistics).toHaveBeenCalled();
   });
 });
