@@ -1,4 +1,4 @@
-NAILCUE — STORE-EINTRAG (ENTWURF)
+NAILCUE — STORE-EINTRAG
 
 App-Name
 NailCue
@@ -7,25 +7,29 @@ Untertitel
 Catch the habit. Break the cycle.
 
 Kurzbeschreibung
-Ein sanfter Hinweis, wenn du an deinen Nägeln kaust oder knibbelst.
+Ein sanfter Hinweis, wenn du an deinen Nägeln kaust oder knibbelst. Kostenlos und quelloffen.
 
 Beschreibung
-NailCue hilft dir, Nägelkauen und Knibbeln bewusster wahrzunehmen. Erkennt die App über die Mac-Kamera eine mögliche Hand-zum-Mund-Bewegung oder eine typische Geste in Richtung Nägel, kann sie dich dezent auf dem Bildschirm erinnern. So entsteht ein kurzer Moment zum Innehalten.
+NailCue ist eine kleine Tray-App, die dir hilft, Nägelkauen und Knibbeln bewusster wahrzunehmen. Mit deiner Zustimmung prüft sie über die Kamera deines Computers lokal, ob sich eine Hand zum Mund bewegt. Ist das der Fall, kann sie dich dezent erinnern. So entsteht ein kurzer Moment zum Innehalten.
 
 BEWUSSTHEIT STATT DRUCK
-• Dezente Hinweise direkt auf dem Bildschirm
-• Einstellbare Erkennungsempfindlichkeit
-• Anpassbare Häufigkeit und Ruhezeiten
-• Optional lokale Einblicke in deine Gewohnheiten
+• Dezente Hinweise als kleines Overlay oder als Systembenachrichtigung
+• Einstellbare Empfindlichkeit, Verweildauer und Pause zwischen Erinnerungen
+• Ruhezeiten und eigener Erinnerungstext
+• Erinnerungszähler und Statistikseite mit Diagramm deines Verlaufs, nur auf deinem Gerät gespeichert
+• Für macOS, Windows und Linux
 • Eine ruhige, unaufdringliche Benutzererfahrung
 
 DATENSCHUTZ VON ANFANG AN
-Das geplante Konzept verarbeitet Kamerabilder lokal auf dem Mac und speichert oder überträgt möglichst keine Videoaufnahmen. Das tatsächliche Verhalten muss vor Veröffentlichung technisch geprüft und transparent beschrieben werden.
+Kamerabilder werden lokal verarbeitet und nur im Arbeitsspeicher gehalten. Sie werden weder gespeichert noch irgendwohin gesendet. Die Kamera startet nie von allein: Du startest sie, Pause oder Stopp gibt sie wieder frei. Die Erkennung braucht kein Netzwerk. Der einzige optionale Netzwerkzugriff ist die Update-Prüfung bei GitHub, die du in den Einstellungen abschalten kannst.
+
+EHRLICH ÜBER DIE GRENZEN
+Die Erkennung ist eine unkalibrierte Heuristik und misst, wie nah deine Fingerspitzen am Mund sind. Sie kann Knabbern mit dem Aufstützen des Kinns, Trinken oder Nasekratzen verwechseln. NailCue verspricht keine zuverlässige Erkennung.
 
 NailCue ist eine Unterstützung zur Selbstwahrnehmung, kein Medizinprodukt und kein Ersatz für professionelle Beratung.
 
 Schlagwörter
-Nägelkauen, Knibbeln, Gewohnheiten, Achtsamkeit, Erinnerung, macOS
+Nägelkauen, Knibbeln, Gewohnheiten, Achtsamkeit, Erinnerung, macOS, Windows, Linux
 
 Neuigkeiten
-Erste Veröffentlichung.
+Siehe die Release Notes auf GitHub: https://github.com/k9n-dev/nail-cue/releases
