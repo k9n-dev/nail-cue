@@ -10,6 +10,12 @@ export interface Rect extends Point, Size {}
 export interface DisplayInfo {
   /** Usable area without menu bar / taskbar, in the shared virtual desktop coordinates. */
   workArea: Rect;
+  /**
+   * Full display rectangle including menu bar and dock. Used to decide which display holds the
+   * cursor: a cursor in the dock or menu bar strip lies outside the work area but still belongs
+   * to this display, even if a neighbouring display's work area is closer.
+   */
+  bounds?: Rect;
 }
 /** Distance between the cursor tip and the overlay so the pointer never sits under the toast. */
 export const CURSOR_OFFSET = 20;
@@ -22,9 +28,11 @@ function distanceSquared(r: Rect, p: Point): number {
   const dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.height));
   return dx * dx + dy * dy;
 }
-/** The display containing the point, else the nearest one. Falls back to `fallback` when the list is empty. */
+/** The display containing the point (by full bounds when known, else work area), else the nearest one. Falls back to `fallback` when the list is empty. */
 export function pickDisplay<T extends DisplayInfo>(displays: readonly T[], point: Point, fallback: T): T {
-  const hit = displays.find((d) => contains(d.workArea, point));
+  const hit =
+    displays.find((d) => d.bounds !== undefined && contains(d.bounds, point)) ??
+    displays.find((d) => contains(d.workArea, point));
   if (hit) return hit;
   let best = fallback;
   let bestDistance = Number.POSITIVE_INFINITY;

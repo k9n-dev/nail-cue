@@ -67,6 +67,14 @@ describe('pickDisplay', () => {
     expect(pickDisplay([main, right], { x: 1919.5, y: 5000 }, main)).toBe(main);
     expect(pickDisplay([main, right], { x: 3300, y: 500 }, main)).toBe(right);
   });
+  it('keeps a cursor in the dock strip on its own display when bounds are known', () => {
+    // Dock on the left edge of the right display: outside its work area, but closer to the main work area.
+    const a: DisplayInfo = { bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 25, width: 1920, height: 1055 } };
+    const b: DisplayInfo = { bounds: { x: 1920, y: 0, width: 1280, height: 1024 }, workArea: { x: 2000, y: 0, width: 1200, height: 1024 } };
+    expect(pickDisplay([a, b], { x: 1930, y: 500 }, a)).toBe(b);
+    // Without bounds the nearest work area wins, which is the old, wrong display.
+    expect(pickDisplay([{ workArea: a.workArea }, { workArea: b.workArea }], { x: 1930, y: 500 }, a)).not.toBe(b);
+  });
   it('falls back for an empty list', () => {
     expect(pickDisplay([], { x: 0, y: 0 }, main)).toBe(main);
   });
