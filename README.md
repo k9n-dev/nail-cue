@@ -74,7 +74,7 @@ NailCue checks for new versions at startup (after about 30 seconds) and then onc
 
 ### Settings
 
-- Sensitivity (threshold, default 0.25), dwell time (default 1.5 s), cooldown between reminders (5 to 3600 seconds, default 10 s).
+- Sensitivity (threshold, default 0.2), dwell time (default 1.5 s), cooldown between reminders (5 to 3600 seconds, default 10 s).
 - Quiet hours (default 22:00 to 07:00, may span midnight, off by default). Nothing is evaluated during quiet hours.
 - Reminder style and wording: presets or your own text (max. 80 characters), with preview and a test reminder.
 - Reminder counter: how often NailCue has reminded you so far, shown in the settings sidebar, the settings page and the tray menu, resettable in the settings. It counts reminders only; it does not measure whether biting was prevented.

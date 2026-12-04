@@ -74,7 +74,7 @@ NailCue prüft beim Start (nach etwa 30 Sekunden) und danach einmal täglich, ob
 
 ## Einstellungen
 
-- Empfindlichkeit (Schwelle, Standard 0,25), Verweildauer (Standard 1,5 s), Pause zwischen Erinnerungen (Cooldown in Sekunden, 5 bis 3600, Standard 10 s). Ältere Einstellungen in Minuten werden beim ersten Start umgerechnet.
+- Empfindlichkeit (Schwelle, Standard 0,2), Verweildauer (Standard 1,5 s), Pause zwischen Erinnerungen (Cooldown in Sekunden, 5 bis 3600, Standard 10 s). Ältere Einstellungen in Minuten werden beim ersten Start umgerechnet.
 - Ruhezeiten (Standard 22:00 bis 07:00, auch über Mitternacht, standardmäßig aus). In Ruhezeiten wird nichts ausgewertet und kein Cooldown verbraucht.
 - Erinnerungsstil und Wortlaut: Voreinstellungen (Standard: „Psst, deine Finger sind schon wieder am Mund 🙈 Alles gut, nur ein freundlicher Stups.“, außerdem „Kurze Pause?“ u. a.) oder eigener Text (max. 80 Zeichen), mit Vorschau und Testerinnerung.
 - Erinnerungszähler: wie oft NailCue dich bisher erinnert hat, sichtbar unten in der Sidebar der Einstellungen, auf der Einstellungsseite und im Tray-Menü, zurücksetzbar in den Einstellungen. Er zählt Erinnerungen, er misst nicht, ob Knabbern verhindert wurde.
