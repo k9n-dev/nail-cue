@@ -1,5 +1,15 @@
 # nailcue
 
+## 0.3.0
+
+### Minor Changes
+
+- c2c84ae: feat: lower the default sensitivity threshold from 0.25 to 0.2. It applies to new installations only; saved settings stay unchanged.
+
+### Patch Changes
+
+- 1301ca9: fix: show the reminder overlay on the display that holds the mouse pointer, also when the pointer is in the dock or menu bar strip of a second monitor.
+
 ## 0.2.0
 
 ### Minor Changes

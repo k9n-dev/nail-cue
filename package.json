@@ -1,6 +1,6 @@
 {
   "name": "nailcue",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "NailCue – a gentle tray app that reminds you when a hand moves towards your mouth, using local camera detection",
   "private": true,
   "packageManager": "pnpm@12.23.0",
