@@ -10,9 +10,9 @@ import { PRESET_TEXTS } from '../src/wording';
 import { DEFAULT_NEAR_THRESHOLD } from '../src/features';
 
 describe('defaults', () => {
-  it('uses threshold 0.25 everywhere', () => {
-    expect(DEFAULT_SETTINGS.threshold).toBe(0.25);
-    expect(DEFAULT_NEAR_THRESHOLD).toBe(0.25);
+  it('uses threshold 0.2 everywhere', () => {
+    expect(DEFAULT_SETTINGS.threshold).toBe(0.2);
+    expect(DEFAULT_NEAR_THRESHOLD).toBe(0.2);
   });
 
   it('has the documented defaults', () => {

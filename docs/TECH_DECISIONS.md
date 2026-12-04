@@ -105,7 +105,7 @@ Ein Electron-Fenster zeigt das Kamerabild mit den eingezeichneten Hand- und Mund
 - macOS-Paket ist ad-hoc signiert (`identity: "-"`). Ohne Signatur wäre die durch die Info.plist-Änderung ungültige Signatur ein Startrisiko auf Apple Silicon.
 
 ## Meilenstein-2-Entscheidungen
-- Standard-Schwelle 0,25 (vom Nutzer getestet). Bestehende gespeicherte Werte bleiben gültig, nur neue Installationen starten mit 0,25. Bereich 0,1 bis 1,0.
+- Standard-Schwelle 0,2 (vorher 0,25, vom Nutzer nachkalibriert). Bestehende gespeicherte Werte bleiben gültig, nur neue Installationen starten mit 0,2. Bereich 0,1 bis 1,0.
 - Lizenz: MIT (`LICENSE`, `package.json`).
 - Erinnerung: Overlay (Standard, rahmenlos, `focusable: false`, 8 s, unabhängig von „Nicht stören“ und ohne OS-Berechtigung) und optional System-Benachrichtigung (`silent`). Das Overlay ist per Tastatur nicht schließbar; die Benachrichtigung ist die Alternative für Hilfstechnik.
 - Ein Engine-Host zur Zeit: Das versteckte Erkennungsfenster oder die Debug-Ansicht besitzt die Kamera, der Hauptprozess schaltet um. Dieselbe Angular-`DetectionService`-Logik läuft in beiden. Zwischen Fenstern gehen nur Zahlen und Status über IPC, nie Frames.

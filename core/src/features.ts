@@ -17,7 +17,7 @@ export const EYE_OUTER_LEFT = 263;
 export const FINGERTIPS: readonly number[] = [4, 8, 12, 16, 20];
 
 /** Default distance (in eye distances) under which a hand counts as "near the mouth". */
-export const DEFAULT_NEAR_THRESHOLD = 0.25;
+export const DEFAULT_NEAR_THRESHOLD = 0.2;
 /** Dwell resets only when the distance rises above threshold * this factor. */
 export const DWELL_RESET_FACTOR = 1.15;
 /** Slope (eye distances per second) beyond which the trend counts as approaching/receding. */

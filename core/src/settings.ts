@@ -46,7 +46,7 @@ export const CUSTOM_WORDING_MAX_LENGTH = 80;
 
 export const DEFAULT_SETTINGS: NailCueSettings = {
   consentGiven: false,
-  threshold: 0.25,
+  threshold: 0.2,
   dwellSeconds: 1.5,
   cooldownSeconds: 10,
   quietHours: { ...DEFAULT_QUIET_HOURS },
