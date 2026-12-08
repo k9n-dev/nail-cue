@@ -77,6 +77,7 @@ export interface Texts {
   cameraAuto: string;
   cameraFallbackName: string;
   cameraUnavailable: string;
+  debugCameraHelp: string;
   sectionQuiet: string;
   sectionReminders: string;
   sectionGeneral: string;
@@ -280,6 +281,7 @@ const de: Texts = {
   cameraAuto: 'Automatische Auswahl (Systemstandard)',
   cameraFallbackName: 'Kamera {n}',
   cameraUnavailable: 'Gemerkte Kamera (nicht verfügbar)',
+  debugCameraHelp: 'Gilt nur für dieses Fenster und wird nicht gespeichert. Die gespeicherte Kamera ändert sich in den Einstellungen.',
   sectionQuiet: 'Ruhezeiten',
   sectionReminders: 'Erinnerungen',
   sectionGeneral: 'Allgemein',
@@ -487,6 +489,7 @@ const en: Texts = {
   cameraAuto: 'Automatic selection (system default)',
   cameraFallbackName: 'Camera {n}',
   cameraUnavailable: 'Remembered camera (not available)',
+  debugCameraHelp: 'Applies to this window only and is not saved. Change the saved camera in the settings.',
   sectionQuiet: 'Quiet hours',
   sectionReminders: 'Reminders',
   sectionGeneral: 'General',

@@ -93,6 +93,19 @@ header {
   }
 }
 
+.camera-select {
+  display: grid;
+  gap: 0.25rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    width: 100%;
+  }
+}
+
 .stop {
   font-size: 1.1rem;
 }
