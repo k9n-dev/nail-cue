@@ -1,5 +1,11 @@
 # nailcue
 
+## 0.3.1
+
+### Patch Changes
+
+- 1e380e8: fix: follow the system default camera automatically and remember a manually chosen camera.
+
 ## 0.3.0
 
 ### Minor Changes
