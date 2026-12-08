@@ -16,6 +16,11 @@ export class EngineHostService {
   private video: HTMLVideoElement | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private ownsVideo = false;
+  /**
+   * Session-only camera choice (debug window). Wins over the saved setting until detach, is never
+   * written to settings. null = follow the setting.
+   */
+  private cameraOverride: string | null = null;
   private unsubscribe: (() => void) | null = null;
   private readonly onBeforeUnload = (): void => this.stop();
 
@@ -55,6 +60,7 @@ export class EngineHostService {
     this.video = null;
     this.canvas = null;
     this.ownsVideo = false;
+    this.cameraOverride = null;
   }
 
   /** Ends every camera track via DetectionService.stop -> CameraSession.stop and resets the pipeline. */
@@ -81,7 +87,13 @@ export class EngineHostService {
   private applySettings(settings: NailCueSettings): void {
     this.pipeline.updateSettings(settings);
     this.detection.setThreshold(settings.threshold);
-    this.detection.setCameraDeviceId(settings.cameraDeviceId);
+    this.detection.setCameraDeviceId(this.cameraOverride ?? settings.cameraDeviceId);
+  }
+
+  /** Switches the camera of this host only ('' = automatic). Not saved; cleared on detach. */
+  setCameraOverride(deviceId: string): void {
+    this.cameraOverride = deviceId;
+    this.detection.setCameraDeviceId(deviceId);
   }
 
   private async startEngine(settings: NailCueSettings): Promise<void> {
@@ -89,7 +101,7 @@ export class EngineHostService {
     if (!video || ['loading', 'starting', 'running'].includes(this.detection.phase())) return;
     this.pipeline = new ReminderPipeline(settings);
     this.detection.setThreshold(settings.threshold);
-    this.detection.setCameraDeviceId(settings.cameraDeviceId);
+    this.detection.setCameraDeviceId(this.cameraOverride ?? settings.cameraDeviceId);
     window.nailcue?.engine.sendStatus({ phase: 'loading' });
     await this.detection.start(video, this.canvas);
     const phase = this.detection.phase();

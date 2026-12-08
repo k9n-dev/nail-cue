@@ -29,6 +29,16 @@
     } @else {
       <button type="button" class="primary" (click)="start()">{{ t.start }}</button>
     }
+    <div class="camera-select">
+      <label for="camera">{{ t.cameraLabel }}</label>
+      <select id="camera" aria-describedby="camera-help" [value]="selectedCamera()" (change)="onCamera($event)">
+        <option value="" [selected]="selectedCamera() === ''">{{ t.cameraAuto }}</option>
+        @for (option of cameraOptions(); track option.deviceId) {
+          <option [value]="option.deviceId" [selected]="selectedCamera() === option.deviceId">{{ option.label }}</option>
+        }
+      </select>
+      <p id="camera-help" class="note">{{ t.debugCameraHelp }}</p>
+    </div>
     <p class="privacy">{{ t.privacyReminder }}</p>
 
     @if (monitoring.status().errorKind === 'os-blocked') {
