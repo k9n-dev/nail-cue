@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import {
+  buildCameraOptions,
   COOLDOWN_SECONDS_RANGE,
   counterDisplay,
   counterSummary,
@@ -21,6 +22,7 @@ import { Consent } from '../consent/consent';
 import { TEXTS, type Texts } from '../i18n';
 import { Privacy } from '../privacy/privacy';
 import { Statistics } from '../statistics/statistics';
+import { CameraDevicesService } from '../services/camera-devices.service';
 import { MonitoringService } from '../services/monitoring.service';
 import { SettingsService } from '../services/settings.service';
 import { minutesToTime, timeToMinutes } from './time-of-day';
@@ -50,6 +52,15 @@ export class Settings implements OnInit {
   protected readonly monitoring = inject(MonitoringService);
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cameraDevices = inject(CameraDevicesService);
+  protected readonly cameraOptions = computed(() =>
+    buildCameraOptions(
+      this.cameraDevices.devices(),
+      this.settings.settings().cameraDeviceId,
+      (n) => this.t.cameraFallbackName.replace('{n}', String(n)),
+      this.t.cameraUnavailable,
+    ),
+  );
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly page = signal<Page>(this.initialPage());
@@ -112,6 +123,7 @@ export class Settings implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cameraDevices.watch(this.destroyRef);
     void this.monitoring.load();
     void this.loadNotificationStatus();
     void this.loadUpdateStatus();
@@ -265,6 +277,10 @@ export class Settings implements OnInit {
 
   protected setLanguage(event: Event): Promise<void> {
     return this.save({ language: (event.target as HTMLSelectElement).value as LanguageSetting });
+  }
+
+  protected setCamera(event: Event): Promise<void> {
+    return this.save({ cameraDeviceId: (event.target as HTMLSelectElement).value });
   }
 
   protected setLaunch(event: Event): Promise<void> {

@@ -34,6 +34,11 @@ export interface NailCueSettings {
   excludeWindowsFromCapture: boolean;
   language: LanguageSetting;
   launchAtLogin: boolean;
+  /**
+   * Preferred camera (MediaDeviceInfo.deviceId). Empty = "Automatic selection": follow the system
+   * default camera. A stored id is kept even while that camera is unplugged and used again once it is back.
+   */
+  cameraDeviceId: string;
   /** Ask GitHub (main process only) whether a newer release exists. Nothing else is sent. */
   checkForUpdates: boolean;
 }
@@ -43,6 +48,7 @@ export const DWELL_SECONDS_RANGE = { min: 0.5, max: 10, step: 0.5 } as const;
 export const COOLDOWN_SECONDS_RANGE = { min: 5, max: 3600, step: 1 } as const;
 export const MINUTE_OF_DAY_MAX = 1439;
 export const CUSTOM_WORDING_MAX_LENGTH = 80;
+export const CAMERA_DEVICE_ID_MAX_LENGTH = 512;
 
 export const DEFAULT_SETTINGS: NailCueSettings = {
   consentGiven: false,
@@ -57,6 +63,7 @@ export const DEFAULT_SETTINGS: NailCueSettings = {
   excludeWindowsFromCapture: true,
   language: 'system',
   launchAtLogin: false,
+  cameraDeviceId: '',
   checkForUpdates: true,
 };
 
@@ -88,6 +95,13 @@ export function sanitizeCustomWording(v: unknown): string {
   // eslint-disable-next-line no-control-regex
   const cleaned = v.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim();
   return Array.from(cleaned).slice(0, CUSTOM_WORDING_MAX_LENGTH).join('').trim();
+}
+
+/** Device ids are opaque strings; keep printable ones of sane length, anything else means "automatic". */
+export function sanitizeCameraDeviceId(v: unknown): string {
+  if (typeof v !== 'string' || v.length > CAMERA_DEVICE_ID_MAX_LENGTH) return '';
+  // eslint-disable-next-line no-control-regex
+  return /[\u0000-\u001f\u007f-\u009f]/.test(v) ? '' : v.trim();
 }
 
 function sanitizeQuietHours(raw: unknown, base: QuietHours): QuietHours {
@@ -126,6 +140,7 @@ function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
     ),
     language: pick('language', (v) => oneOf(v, LANGUAGE_SETTINGS, base.language)),
     launchAtLogin: pick('launchAtLogin', (v) => (typeof v === 'boolean' ? v : base.launchAtLogin)),
+    cameraDeviceId: pick('cameraDeviceId', sanitizeCameraDeviceId),
     checkForUpdates: pick('checkForUpdates', (v) => (typeof v === 'boolean' ? v : base.checkForUpdates)),
   };
 }

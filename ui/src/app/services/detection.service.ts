@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { DEFAULT_SETTINGS, type Trend } from '@nailcue/core';
+import { cameraListSignature, DEFAULT_SETTINGS, type Trend } from '@nailcue/core';
 import { CameraSession, type CameraState } from '../detector/camera-session';
 import type { GestureDetector } from '../detector/detector';
 import { HeuristicDetector } from '../detector/heuristic-detector';
@@ -61,12 +61,30 @@ export class DetectionService {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private frameCallback: ((frame: FrameResult) => void) | null = null;
   private frameTimes: number[] = [];
+  private cameraDeviceId = '';
+  private cameraSignature = '';
+  private cameraLostCallback: (() => void) | null = null;
+  private reconciling = false;
+  private reconcileAgain = false;
+  private readonly onDeviceChange = (): void => void this.onDevicesChanged();
   /** Incremented by stop() so an in-flight start() can notice it was cancelled. */
   private session = 0;
 
   setThreshold(value: number): void {
     this.threshold = value;
     this.detector?.setThreshold(value);
+  }
+
+  /** Preferred camera ('' = automatic). Switches the running camera right away if it changed. */
+  setCameraDeviceId(deviceId: string): void {
+    if (deviceId === this.cameraDeviceId) return;
+    this.cameraDeviceId = deviceId;
+    if (this.running) void this.reconcileCamera();
+  }
+
+  /** Called when the active camera disappeared and no other camera could be opened. */
+  setCameraLostCallback(cb: (() => void) | null): void {
+    this.cameraLostCallback = cb;
   }
 
   /** Registers the per-frame callback used by the reminder pipeline (engine host only). */
@@ -105,7 +123,7 @@ export class DetectionService {
     this.detector.setThreshold(this.threshold);
 
     this.phase.set('starting');
-    await this.camera.start(video);
+    await this.camera.start(video, this.cameraDeviceId);
     if (session !== this.session) {
       this.camera.stop(video);
       return;
@@ -118,6 +136,9 @@ export class DetectionService {
     }
 
     this.running = true;
+    this.cameraSignature = cameraListSignature(await this.camera.listCameras());
+    if (session !== this.session) return;
+    navigator.mediaDevices?.addEventListener('devicechange', this.onDeviceChange);
     this.phase.set('running');
     this.scheduleNext();
   }
@@ -126,6 +147,7 @@ export class DetectionService {
   stop(): void {
     this.session++;
     this.running = false;
+    navigator.mediaDevices?.removeEventListener('devicechange', this.onDeviceChange);
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.lastVideoTime = -1;
@@ -136,6 +158,44 @@ export class DetectionService {
     this.fps.set(0);
     this.frameTimes = [];
     if (this.phase() !== 'error') this.phase.set('idle');
+  }
+
+  /** Hot-plug or a new system default: re-check the camera, but only when the camera list changed. */
+  private async onDevicesChanged(): Promise<void> {
+    if (!this.running) return;
+    const signature = cameraListSignature(await this.camera.listCameras());
+    if (signature === this.cameraSignature) return;
+    this.cameraSignature = signature;
+    await this.reconcileCamera();
+  }
+
+  private async reconcileCamera(): Promise<void> {
+    const video = this.video;
+    if (!video) return;
+    if (this.reconciling) {
+      this.reconcileAgain = true;
+      return;
+    }
+    this.reconciling = true;
+    try {
+      do {
+        this.reconcileAgain = false;
+        const session = this.session;
+        const result = await this.camera.reconcile(video, this.cameraDeviceId);
+        if (session !== this.session) return;
+        if (result === 'switched') this.detector?.reset();
+        if (result === 'lost') {
+          this.stop();
+          this.errorKind.set('camera');
+          this.cameraErrorName.set('NotFoundError');
+          this.phase.set('error');
+          this.cameraLostCallback?.();
+          return;
+        }
+      } while (this.reconcileAgain);
+    } finally {
+      this.reconciling = false;
+    }
   }
 
   /**

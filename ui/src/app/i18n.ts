@@ -72,6 +72,11 @@ export interface Texts {
   navPrivacy: string;
   sectionStatus: string;
   sectionDetection: string;
+  cameraLabel: string;
+  cameraHelp: string;
+  cameraAuto: string;
+  cameraFallbackName: string;
+  cameraUnavailable: string;
   sectionQuiet: string;
   sectionReminders: string;
   sectionGeneral: string;
@@ -269,6 +274,12 @@ const de: Texts = {
   navPrivacy: 'Datenschutz',
   sectionStatus: 'Status und Steuerung',
   sectionDetection: 'Erkennung',
+  cameraLabel: 'Kamera',
+  cameraHelp:
+    'Bei „Automatische Auswahl“ folgt NailCue der Standardkamera des Systems und wechselt automatisch, wenn sie sich ändert. Eine gewählte Kamera wird gemerkt. Ist sie nicht angeschlossen, nutzt NailCue die Standardkamera und verwendet sie wieder, sobald sie zurück ist.',
+  cameraAuto: 'Automatische Auswahl (Systemstandard)',
+  cameraFallbackName: 'Kamera {n}',
+  cameraUnavailable: 'Gemerkte Kamera (nicht verfügbar)',
   sectionQuiet: 'Ruhezeiten',
   sectionReminders: 'Erinnerungen',
   sectionGeneral: 'Allgemein',
@@ -470,6 +481,12 @@ const en: Texts = {
   navPrivacy: 'Privacy',
   sectionStatus: 'Status and controls',
   sectionDetection: 'Detection',
+  cameraLabel: 'Camera',
+  cameraHelp:
+    'With "Automatic selection" NailCue follows the system default camera and switches automatically when it changes. A camera you pick is remembered. If it is not connected, NailCue uses the default camera and picks it again once it is back.',
+  cameraAuto: 'Automatic selection (system default)',
+  cameraFallbackName: 'Camera {n}',
+  cameraUnavailable: 'Remembered camera (not available)',
   sectionQuiet: 'Quiet hours',
   sectionReminders: 'Reminders',
   sectionGeneral: 'General',

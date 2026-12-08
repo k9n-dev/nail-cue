@@ -11,3 +11,4 @@ export * from './overlay-position';
 export * from './update-check';
 export * from './reminder-counter';
 export * from './reminder-stats';
+export * from './camera-selection';
