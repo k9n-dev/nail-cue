@@ -35,6 +35,9 @@ export class EngineHostService {
     this.detection.setFrameCallback((frame) => {
       if (this.pipeline.process(frame) === 'reminderDue') window.nailcue?.engine.sendReminder();
     });
+    this.detection.setCameraLostCallback(() =>
+      window.nailcue?.engine.sendStatus({ phase: 'error', source: 'camera', errorName: this.detection.cameraErrorName() }),
+    );
     window.addEventListener('beforeunload', this.onBeforeUnload);
     this.unsubscribe = window.nailcue?.engine.onCommand((c) => void this.onCommand(c)) ?? (() => undefined);
     window.nailcue?.engine.sendStatus({ phase: 'stopped' });
@@ -47,6 +50,7 @@ export class EngineHostService {
     this.unsubscribe = null;
     window.removeEventListener('beforeunload', this.onBeforeUnload);
     this.detection.setFrameCallback(null);
+    this.detection.setCameraLostCallback(null);
     if (this.ownsVideo) this.video?.remove();
     this.video = null;
     this.canvas = null;
@@ -77,6 +81,7 @@ export class EngineHostService {
   private applySettings(settings: NailCueSettings): void {
     this.pipeline.updateSettings(settings);
     this.detection.setThreshold(settings.threshold);
+    this.detection.setCameraDeviceId(settings.cameraDeviceId);
   }
 
   private async startEngine(settings: NailCueSettings): Promise<void> {
@@ -84,6 +89,7 @@ export class EngineHostService {
     if (!video || ['loading', 'starting', 'running'].includes(this.detection.phase())) return;
     this.pipeline = new ReminderPipeline(settings);
     this.detection.setThreshold(settings.threshold);
+    this.detection.setCameraDeviceId(settings.cameraDeviceId);
     window.nailcue?.engine.sendStatus({ phase: 'loading' });
     await this.detection.start(video, this.canvas);
     const phase = this.detection.phase();
