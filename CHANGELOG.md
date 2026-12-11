@@ -1,5 +1,11 @@
 # nailcue
 
+## 0.3.2
+
+### Patch Changes
+
+- 43e049a: fix: recover the camera after sleep or screen lock and turn a hung camera start into a retry or an error.
+
 ## 0.3.1
 
 ### Patch Changes
