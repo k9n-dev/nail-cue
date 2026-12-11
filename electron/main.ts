@@ -1,4 +1,4 @@
-import { app, session } from 'electron';
+import { app, powerMonitor, session } from 'electron';
 import { join } from 'node:path';
 import { broadcastCounter, broadcastSettings, broadcastStatus, broadcastUpdateStatus, registerIpc } from './ipc';
 import {
@@ -6,7 +6,11 @@ import {
   hostWindowClosed,
   onMonitoringChange,
   runCommand,
+  screenLocked,
+  screenUnlocked,
   showDebug,
+  systemResumed,
+  systemSuspended,
 } from './monitoring';
 import { onCounterChange, readCounter } from './counter-store';
 import { installPermissionHandlers } from './permissions';
@@ -99,6 +103,12 @@ if (!app.requestSingleInstanceLock()) {
       if (role === 'debug' || role === 'detector') hostWindowClosed(role);
       if (role === 'overlay') overlayWindowClosed();
     });
+
+    // No camera start while the system sleeps or is locked; restarted afterwards if it was active.
+    powerMonitor.on('suspend', systemSuspended);
+    powerMonitor.on('resume', systemResumed);
+    powerMonitor.on('lock-screen', screenLocked);
+    powerMonitor.on('unlock-screen', screenUnlocked);
 
     const settings = readSettings();
     // Autostart only registers the app; the camera never starts on its own.

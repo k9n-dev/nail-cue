@@ -64,7 +64,9 @@ function createWindow(
   });
   win.on('closed', () => {
     roleRegistry.delete(id);
-    if (windows.get(role) === win) windows.delete(role);
+    // A window that was replaced (recreateDetectorWindow) must not report its role as closed.
+    if (windows.get(role) !== win) return;
+    windows.delete(role);
     for (const cb of closedListeners) cb(role);
   });
 
@@ -149,6 +151,23 @@ export function createDetectorWindow(): BrowserWindow {
     console.log('[main] detector window loaded');
   });
   return win;
+}
+
+/**
+ * Replaces the hidden detector window with a fresh renderer. Needed when its getUserMedia hangs:
+ * Chromium serves those calls one after another per frame, so only a new renderer recovers.
+ * The old window is unregistered first, so its late messages and its close are ignored.
+ */
+export function recreateDetectorWindow(): BrowserWindow {
+  const old = windows.get('detector');
+  if (old) {
+    if (!old.isDestroyed()) {
+      roleRegistry.delete(old.webContents.id);
+      old.destroy();
+    }
+    windows.delete('detector');
+  }
+  return createDetectorWindow();
 }
 
 /** The overlay position for the current cursor/display situation. */

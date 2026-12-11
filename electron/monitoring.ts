@@ -18,9 +18,10 @@ import {
   type MonitoringEvent,
   type MonitoringModel,
 } from './monitoring-state';
+import { PowerHold, StartWatchdog } from './recovery';
 import { getCameraStatus, requestCameraAccess } from './permissions';
 import { readSettings } from './settings-store';
-import { getWindow, openDebugWindow, openSettingsWindow, sendTo } from './windows';
+import { getWindow, openDebugWindow, openSettingsWindow, recreateDetectorWindow, sendTo } from './windows';
 
 /**
  * Monitoring controller. Exactly one engine host (hidden detector window or debug window) owns
@@ -34,6 +35,46 @@ const readyHosts = new Set<HostRole>();
 let osCheckPassed = false;
 /** Incremented on every start/stop so an in-flight OS pre-check can notice it was superseded. */
 let session = 0;
+
+/** Hung camera start: recreate the hidden detector window and retry once, then report an error. */
+const watchdog = new StartWatchdog({
+  onRetry: () => {
+    if (host() === 'detector' && isActive()) replaceDetector();
+    else giveUp();
+  },
+  onGiveUp: () => giveUp(),
+});
+
+/** No camera is started while the system sleeps or the screen is locked; restarted afterwards. */
+const powerHold = new PowerHold({
+  isActive: () => isActive(),
+  stop: () => endSession({ type: 'pause' }),
+  restart: () => void start(),
+});
+
+export const systemSuspended = (): void => powerHold.suspend();
+export const systemResumed = (): void => powerHold.resume();
+export const screenLocked = (): void => powerHold.lock();
+export const screenUnlocked = (): void => powerHold.unlock();
+
+/** Fresh hidden renderer; the new window reports ready and the start is sent again (see handleEngineStatus). */
+function replaceDetector(): void {
+  readyHosts.delete('detector');
+  recreateDetectorWindow();
+  watchdog.arm();
+}
+
+function giveUp(): void {
+  session++;
+  osCheckPassed = false;
+  stopHosts();
+  // The old renderer may be stuck for good; the next manual start gets a clean one.
+  if (host() === 'detector') {
+    readyHosts.delete('detector');
+    recreateDetectorWindow();
+  }
+  apply({ type: 'hostError', errorKind: 'other', errorSource: 'camera' });
+}
 
 export function onMonitoringChange(cb: (status: MonitoringStatus) => void): void {
   listeners.push(cb);
@@ -72,6 +113,7 @@ function startCurrentHost(): void {
   const role = host();
   if (!osCheckPassed || !readyHosts.has(role)) return;
   sendCommand(role, { type: 'start', settings: readSettings() });
+  watchdog.arm();
 }
 
 async function start(): Promise<void> {
@@ -81,6 +123,7 @@ async function start(): Promise<void> {
     return;
   }
   if (!canStart(model.state)) return;
+  watchdog.reset();
   apply({ type: 'start' });
   osCheckPassed = false;
   const mine = ++session;
@@ -97,11 +140,14 @@ async function start(): Promise<void> {
 function endSession(event: MonitoringEvent): void {
   session++;
   osCheckPassed = false;
+  watchdog.disarm();
   stopHosts();
   apply(event);
 }
 
 export async function runCommand(command: MonitoringCommand): Promise<MonitoringStatus> {
+  // An explicit user decision replaces an automatic restart after sleep or unlock.
+  powerHold.cancel();
   switch (command) {
     case 'start':
     case 'resume':
@@ -133,9 +179,20 @@ export function handleEngineStatus(role: HostRole, status: EngineStatus): void {
       apply({ type: 'hostLoading' });
       break;
     case 'running':
+      watchdog.reset();
       apply({ type: 'hostRunning' });
       break;
     case 'error': {
+      watchdog.disarm();
+      // A getUserMedia that timed out leaves its renderer unusable: replace it, retry once.
+      if (role === 'detector' && status.source === 'camera' && status.errorName === 'TimeoutError') {
+        if (isActive() && watchdog.tryRetry()) {
+          replaceDetector();
+          return;
+        }
+        readyHosts.delete('detector');
+        recreateDetectorWindow();
+      }
       const errorKind =
         status.source === 'camera'
           ? classifyCameraError({ osStatus: getCameraStatus(), errorName: status.errorName })

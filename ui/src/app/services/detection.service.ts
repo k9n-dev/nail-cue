@@ -9,6 +9,9 @@ import { clearOverlay, drawOverlay } from '../overlay';
 /** Analysis runs at most this often (about 8 fps) to keep CPU usage low. */
 const MIN_FRAME_INTERVAL_MS = 125;
 
+/** Delay before an ended track triggers a camera re-check, see onCameraEnded. */
+export const CAMERA_ENDED_RECHECK_MS = 500;
+
 export type Phase = 'idle' | 'loading' | 'starting' | 'running' | 'error';
 export type ErrorKind = 'camera' | 'detector' | null;
 
@@ -50,7 +53,10 @@ export class DetectionService {
   /** DOMException name of the last camera failure (e.g. NotAllowedError), if any. */
   readonly cameraErrorName = signal<string | null>(null);
 
-  private readonly camera = new CameraSession((s) => this.cameraState.set(s));
+  private readonly camera = new CameraSession(
+    (s) => this.cameraState.set(s),
+    () => this.onCameraEnded(),
+  );
   private landmarker: MediapipeLandmarker | null = null;
   private detector: GestureDetector | null = null;
   private video: HTMLVideoElement | null = null;
@@ -66,6 +72,7 @@ export class DetectionService {
   private cameraLostCallback: (() => void) | null = null;
   private reconciling = false;
   private reconcileAgain = false;
+  private endedTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onDeviceChange = (): void => void this.onDevicesChanged();
   /** Incremented by stop() so an in-flight start() can notice it was cancelled. */
   private session = 0;
@@ -147,6 +154,11 @@ export class DetectionService {
   stop(): void {
     this.session++;
     this.running = false;
+    // An in-flight reconcile belongs to the old session; it must not block the next one.
+    this.reconciling = false;
+    this.reconcileAgain = false;
+    if (this.endedTimer) clearTimeout(this.endedTimer);
+    this.endedTimer = null;
     navigator.mediaDevices?.removeEventListener('devicechange', this.onDeviceChange);
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
@@ -169,6 +181,18 @@ export class DetectionService {
     await this.reconcileCamera();
   }
 
+  /**
+   * The active track ended by itself (system sleep, device removed). Checked after a short delay so
+   * a stop() that is already on its way (suspend/lock from main) wins over a new getUserMedia.
+   */
+  private onCameraEnded(): void {
+    if (!this.running || this.endedTimer) return;
+    this.endedTimer = setTimeout(() => {
+      this.endedTimer = null;
+      if (this.running) void this.reconcileCamera();
+    }, CAMERA_ENDED_RECHECK_MS);
+  }
+
   private async reconcileCamera(): Promise<void> {
     const video = this.video;
     if (!video) return;
@@ -177,6 +201,7 @@ export class DetectionService {
       return;
     }
     this.reconciling = true;
+    const owner = this.session;
     try {
       do {
         this.reconcileAgain = false;
@@ -185,16 +210,18 @@ export class DetectionService {
         if (session !== this.session) return;
         if (result === 'switched') this.detector?.reset();
         if (result === 'lost') {
+          const errorName = this.camera.error ?? 'NotFoundError';
           this.stop();
           this.errorKind.set('camera');
-          this.cameraErrorName.set('NotFoundError');
+          this.cameraErrorName.set(errorName);
           this.phase.set('error');
           this.cameraLostCallback?.();
           return;
         }
       } while (this.reconcileAgain);
     } finally {
-      this.reconciling = false;
+      // stop() already reset the flag; a newer session may own it by now.
+      if (owner === this.session) this.reconciling = false;
     }
   }
 
