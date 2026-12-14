@@ -54,13 +54,16 @@ export function buildValues({ version, repo, sums, date }) {
   return values;
 }
 
-/** Replaces {{KEY}}; any unknown or leftover placeholder is an error. */
+/**
+ * Replaces {{KEY}}; any unknown or leftover uppercase placeholder is an error.
+ * Lowercase tokens such as Homebrew's {{appdir}} are passed through untouched.
+ */
 export function renderTemplate(template, values) {
   const out = template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error(`Unknown placeholder {{${key}}}`);
     return values[key];
   });
-  if (/\{\{|\}\}/.test(out)) throw new Error('Unresolved placeholder in rendered output');
+  if (/\{\{[A-Z0-9_]*\}\}/.test(out)) throw new Error('Unresolved placeholder in rendered output');
   return out;
 }
 
