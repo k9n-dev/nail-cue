@@ -20,7 +20,7 @@ Homebrew:
 brew install --cask k9n-dev/tap/nailcue
 ```
 
-Der Cask entfernt nach der Installation die Quarantäne-Markierung von NailCue, die Gatekeeper-Schritte entfallen also. Der Preis: Die Gatekeeper-Prüfung wird für diese eine App übersprungen, du vertraust also Tap und Release. Wer das nicht möchte, entfernt den `postflight`-Block aus dem Cask (oder installiert manuell) und folgt den Schritten unten.
+Der Cask entfernt nach der Installation die Quarantäne-Markierung von NailCue, die Gatekeeper-Schritte entfallen also. Der Preis: Die Gatekeeper-Prüfung wird für diese eine App übersprungen, du vertraust also Tap und Release. Wer das nicht möchte, entfernt den `postflight_steps`-Block aus dem Cask (oder installiert manuell) und folgt den Schritten unten.
 
 Oder manuell: `NailCue-<Version>-mac-arm64.dmg` (Apple Silicon) bzw. `NailCue-<Version>-mac-x64.dmg` (Intel) laden, öffnen und NailCue in „Programme“ ziehen.
 
