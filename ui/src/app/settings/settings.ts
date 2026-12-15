@@ -15,6 +15,8 @@ import {
   type NailCueSettings,
   type OverlayPosition,
   type OverlayTemplate,
+  overlayText,
+  sanitizeCustomWording,
   type ReminderCounter,
   type ReminderPreset,
   type ReminderStyle,
@@ -273,10 +275,29 @@ export class Settings implements OnInit {
   protected templateName(template: OverlayTemplate): string {
     return template.name[this.settings.language()];
   }
+  /** Text shown in a template's preview: its own typed text, else the same fallback chain as the overlay. */
   protected templatePreviewText(template: OverlayTemplate): string {
-    const s = this.settings.settings();
-    const hasCustomWording = s.reminderPreset === 'custom' && this.customShown().trim() !== '';
-    return hasCustomWording ? this.preview() : (template.text?.[this.settings.language()] ?? this.preview());
+    return overlayText(template, this.settings.settings().overlayTemplateTexts, this.preview(), this.hasCustomWording(), this.settings.language());
+  }
+  /** Text the template shows without an own entry; typing exactly this resets the entry. */
+  private templateDefaultText(template: OverlayTemplate): string {
+    return overlayText(template, {}, this.preview(), this.hasCustomWording(), this.settings.language());
+  }
+  private hasCustomWording(): boolean {
+    return this.settings.settings().reminderPreset === 'custom' && this.customShown().trim() !== '';
+  }
+  protected templateTextLabel(template: OverlayTemplate): string {
+    return this.t.templateTextLabel.replace('{name}', this.templateName(template));
+  }
+  /** Commits the text typed into a selected template's preview; empty or the default text removes the entry. */
+  protected async onTemplateTextChange(template: OverlayTemplate, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const typed = sanitizeCustomWording(input.value);
+    const texts = { ...this.settings.settings().overlayTemplateTexts };
+    if (typed === '' || typed === this.templateDefaultText(template)) delete texts[template.id];
+    else texts[template.id] = typed;
+    await this.save({ overlayTemplateTexts: texts });
+    input.value = this.templatePreviewText(template);
   }
   protected setCaptureExclusion(event: Event): Promise<void> {
     return this.save({ excludeWindowsFromCapture: (event.target as HTMLInputElement).checked });

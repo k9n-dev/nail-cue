@@ -3,6 +3,7 @@ import {
   OVERLAY_TEMPLATES,
   OVERLAY_TEMPLATE_IDS,
   getOverlayTemplate,
+  overlayText,
   pickJiggle,
   pickTemplate,
   templateText,
@@ -60,6 +61,14 @@ describe('built-in overlay templates', () => {
   it('uses the user wording for templates without text', () => {
     expect(templateText(getOverlayTemplate('classic'), 'mine', 'en')).toBe('mine');
     expect(templateText(getOverlayTemplate('sky'), 'mine', 'de')).not.toBe('mine');
+  });
+  it('resolves the text: own > custom wording > template text', () => {
+    const sky = getOverlayTemplate('sky');
+    expect(overlayText(sky, { sky: 'mein Text' }, 'wording', true, 'de')).toBe('mein Text');
+    expect(overlayText(sky, {}, 'wording', true, 'de')).toBe('wording');
+    expect(overlayText(sky, {}, 'wording', false, 'en')).toBe(sky.text!.en);
+    expect(overlayText(sky, { sky: '  ' }, 'wording', false, 'en')).toBe(sky.text!.en);
+    expect(overlayText(getOverlayTemplate('classic'), {}, 'wording', false, 'en')).toBe('wording');
   });
   it('falls back to classic for unknown ids', () => {
     expect(getOverlayTemplate('nope').id).toBe('classic');

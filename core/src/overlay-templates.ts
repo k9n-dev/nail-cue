@@ -104,6 +104,22 @@ export function pickJiggle(enabled: boolean, rng: () => number = Math.random): O
   return r < JIGGLE_NONE_SHARE + JIGGLE_LIGHT_SHARE ? 'light' : 'strong';
 }
 
+/**
+ * Text shown for a template. Priority: the text typed for this template, then the general custom
+ * wording (`hasCustomWording`), then the template's own text, then the reminder wording.
+ */
+export function overlayText(
+  template: OverlayTemplate,
+  ownTexts: Readonly<Record<string, string>>,
+  wording: string,
+  hasCustomWording: boolean,
+  lang: Language,
+): string {
+  const own = ownTexts[template.id];
+  if (own !== undefined && own.trim() !== '') return own;
+  return hasCustomWording ? wording : templateText(template, wording, lang);
+}
+
 /** The template's own text, or the user's wording for templates without text. */
 export function templateText(template: OverlayTemplate, wording: string, lang: Language): string {
   return template.text?.[lang] ?? wording;

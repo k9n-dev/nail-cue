@@ -290,6 +290,20 @@ describe('overlay templates settings and migration', () => {
     expect(kept.overlayTemplates).toEqual(['classic', 'sky']);
     expect(kept.overlayJiggle).toBe(true);
   });
+  it('keeps per-template texts clean and ignores garbage', () => {
+    expect(DEFAULT_SETTINGS.overlayTemplateTexts).toEqual({});
+    expect(sanitizeSettings({ threshold: 0.3 }).overlayTemplateTexts).toEqual({});
+    expect(sanitizeSettings({ overlayTemplateTexts: 'x' }).overlayTemplateTexts).toEqual({});
+    const s = sanitizeSettings({ overlayTemplateTexts: { sky: '  Hallo\n  Welt ', nope: 'x', ocean: '   ', plum: 5 } });
+    expect(s.overlayTemplateTexts).toEqual({ sky: 'Hallo Welt' });
+  });
+  it('applyPatch replaces per-template texts and keeps them on invalid input', () => {
+    const next = applyPatch(DEFAULT_SETTINGS, { overlayTemplateTexts: { sky: 'Hi' } });
+    expect(next.overlayTemplateTexts).toEqual({ sky: 'Hi' });
+    expect(applyPatch(next, { overlayTemplateTexts: 'nope' }).overlayTemplateTexts).toEqual({ sky: 'Hi' });
+    expect(applyPatch(next, { overlayTemplateTexts: {} }).overlayTemplateTexts).toEqual({});
+    expect(DEFAULT_SETTINGS.overlayTemplateTexts).toEqual({});
+  });
   it('does not share the default array', () => {
     sanitizeSettings({}).overlayTemplates.push('sky');
     expect(DEFAULT_SETTINGS.overlayTemplates).toEqual(['classic']);

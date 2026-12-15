@@ -105,6 +105,8 @@ export interface Texts {
   customCount: string;
   templatesLegend: string;
   templatesHelp: string;
+  /** Accessible name of a template's text field; `{name}` is the template name. */
+  templateTextLabel: string;
   jiggleLabel: string;
   jiggleHelp: string;
   positionLegend: string;
@@ -312,7 +314,8 @@ const de: Texts = {
   customHelp: 'Frei wählbar, auch mit Emoji. Bleibt das Feld leer, wird der freundliche Standardhinweis verwendet.',
   customCount: 'Zeichen',
   templatesLegend: 'Farbvorlagen für das Einblendfenster',
-  templatesHelp: 'Wähle eine oder mehrere Vorlagen. Bei jeder Erinnerung wird zufällig eine davon gezeigt, nie zweimal dieselbe hintereinander. Ohne Auswahl erscheint der klassische Look. Alle Farbpaare haben mindestens 7:1 Kontrast.',
+  templatesHelp: 'Wähle eine oder mehrere Vorlagen. Bei jeder Erinnerung wird zufällig eine davon gezeigt, nie zweimal dieselbe hintereinander. Ohne Auswahl erscheint der klassische Look. Alle Farbpaare haben mindestens 7:1 Kontrast. Bei ausgewählten Vorlagen kannst du den Text direkt in der Vorschau ändern.',
+  templateTextLabel: 'Text für Vorlage {name}',
   jiggleLabel: 'Kurzes Wackeln beim Erscheinen',
   jiggleHelp: 'Manchmal, mit zufälliger Stärke, wackelt das Fenster kurz. Entfällt, wenn das System reduzierte Bewegung verlangt.',
   positionLegend: 'Position des Einblendfensters',
@@ -524,7 +527,8 @@ const en: Texts = {
   customHelp: 'Free text, emoji welcome. If left empty, the friendly default hint is used.',
   customCount: 'characters',
   templatesLegend: 'Overlay colour templates',
-  templatesHelp: 'Pick one or more templates. Each reminder shows one of them at random, never the same twice in a row. With nothing selected the classic look is used. Every colour pair has at least 7:1 contrast.',
+  templatesHelp: 'Pick one or more templates. Each reminder shows one of them at random, never the same twice in a row. With nothing selected the classic look is used. Every colour pair has at least 7:1 contrast. For selected templates you can edit the text right in the preview.',
+  templateTextLabel: 'Text for template {name}',
   jiggleLabel: 'Short shake when it appears',
   jiggleHelp: 'Sometimes, with random strength, the overlay shakes briefly. Skipped when the system asks for reduced motion.',
   positionLegend: 'Overlay position',
