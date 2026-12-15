@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Notification } from 'electron';
 import {
   getOverlayTemplate,
+  overlayText,
   pickJiggle,
   pickTemplate,
   reminderText,
@@ -9,7 +10,6 @@ import {
   type NailCueSettings,
   type OverlayPosition,
   type ReminderSource,
-  templateText,
 } from '@nailcue/core';
 import { recordReminder } from './counter-store';
 import { IPC_EVENTS, type OverlayPayload } from './ipc-channels';
@@ -95,14 +95,14 @@ function deliver(request: OverlayRequest): void {
   hideTimer = setTimeout(hideOverlay, payload.durationMs + FADE_OUT_MS);
 }
 
-/** Explicit custom wording always wins over a template's own text; only the colours rotate then. */
+/** Text typed for a template wins, then explicit custom wording, then the template's own text. */
 function overlayPayload(text: string, lang: Language, settings: NailCueSettings): OverlayPayload {
   const templateId = pickTemplate(settings.overlayTemplates, lastTemplateId);
   lastTemplateId = templateId;
   const hasCustomWording = settings.reminderPreset === 'custom' && settings.customWording.trim() !== '';
   const template = getOverlayTemplate(templateId);
   return {
-    text: hasCustomWording ? text : templateText(template, text, lang),
+    text: overlayText(template, settings.overlayTemplateTexts, text, hasCustomWording, lang),
     durationMs: OVERLAY_DURATION_MS,
     language: lang,
     templateId,

@@ -9,7 +9,9 @@ import {
 } from '@nailcue/core';
 
 /** Only validated settings are stored: no frames, no detection history. */
-const store = new Store<NailCueSettings>({ defaults: DEFAULT_SETTINGS });
+// The cast is only for typing: conf derives dotted-path keys from `Record<string, string>` fields
+// (overlayTemplateTexts), which NailCueSettings cannot satisfy. Values are always whole-store and sanitised.
+const store = new Store<NailCueSettings>({ defaults: DEFAULT_SETTINGS as never });
 
 /** Reads through sanitizeSettings, so a hand-edited or older file can never yield invalid values. */
 export function readSettings(): NailCueSettings {

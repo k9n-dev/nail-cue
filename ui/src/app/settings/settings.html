@@ -315,9 +315,26 @@
                       />
                       <label [for]="'tpl-' + tpl.id">
                         <span class="template-name">{{ templateName(tpl) }}</span>
-                        <span class="template-swatch" aria-hidden="true" [style.background]="tpl.bg" [style.color]="tpl.fg" [style.border-color]="tpl.fg">{{ templatePreviewText(tpl) }}</span>
+                        @if (!isTemplateSelected(tpl.id)) {
+                          <span class="template-swatch" aria-hidden="true" [style.background]="tpl.bg" [style.color]="tpl.fg" [style.border-color]="tpl.fg">{{ templatePreviewText(tpl) }}</span>
+                        }
                       </label>
-                      <span [id]="'tpl-text-' + tpl.id" class="visually-hidden">{{ templatePreviewText(tpl) }}</span>
+                      @if (isTemplateSelected(tpl.id)) {
+                        <!-- Selected: the preview itself is the text field. -->
+                        <input
+                          type="text"
+                          class="template-swatch template-input"
+                          [attr.aria-label]="templateTextLabel(tpl)"
+                          [attr.maxlength]="customMax"
+                          [value]="templatePreviewText(tpl)"
+                          [style.background]="tpl.bg"
+                          [style.color]="tpl.fg"
+                          [style.border-color]="tpl.fg"
+                          (change)="onTemplateTextChange(tpl, $event)"
+                        />
+                      } @else {
+                        <span [id]="'tpl-text-' + tpl.id" class="visually-hidden">{{ templatePreviewText(tpl) }}</span>
+                      }
                     </div>
                   }
                 </div>

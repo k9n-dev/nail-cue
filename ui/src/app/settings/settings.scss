@@ -520,6 +520,18 @@ legend {
   font-size: 0.875rem;
   font-weight: 600;
 }
+// The preview of a selected template is an editable field in the template's own colours.
+.template-input {
+  grid-column: 2;
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  box-sizing: border-box;
+  margin-block-start: 0.35rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 .custom-field {
   display: flex;
   flex-direction: column;
