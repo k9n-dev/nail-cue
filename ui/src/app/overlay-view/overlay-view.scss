@@ -78,23 +78,47 @@
   font-size: 1.05rem;
   font-weight: 600;
 }
-// The toast keeps the fixed brand colours in every colour scheme, so its button does too.
+// The button follows the template: its text and border use the template foreground,
+// which is checked at 7:1 against the template background.
 button {
   flex-shrink: 0;
-  border-color: var(--nc-lavender);
+  border-color: var(--nc-t-fg, var(--nc-lavender));
   background: transparent;
-  color: var(--nc-white);
-
+  color: var(--nc-t-fg, var(--nc-white));
   &:hover:not(:disabled) {
-    border-color: var(--nc-white);
-    background: rgb(255 255 255 / 16%);
+    border-color: var(--nc-t-fg, var(--nc-white));
+    background: color-mix(in srgb, var(--nc-t-fg, #fff) 16%, transparent);
   }
-
   &:active:not(:disabled) {
-    background: rgb(255 255 255 / 28%);
+    background: color-mix(in srgb, var(--nc-t-fg, #fff) 28%, transparent);
   }
-
   &:focus-visible {
-    outline-color: var(--nc-white);
+    outline-color: var(--nc-t-fg, var(--nc-white));
+  }
+}
+// Forced colours / high contrast: ignore template colours, use system colours.
+@media (forced-colors: active) {
+  .toast {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+    &:not(.visible) {
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+  button {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: ButtonFace;
+      border-color: Highlight;
+    }
+    &:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
