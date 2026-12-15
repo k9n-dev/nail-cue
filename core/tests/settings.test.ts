@@ -250,3 +250,48 @@ describe('migration of the capture switch to all windows', () => {
     expect(sanitizeSettings({ excludeOverlayFromCapture: 'no' }).excludeWindowsFromCapture).toBe(true);
   });
 });
+describe('overlay templates settings and migration', () => {
+  it('defaults to the classic template without jiggle', () => {
+    expect(DEFAULT_SETTINGS.overlayTemplates).toEqual(['classic']);
+    expect(DEFAULT_SETTINGS.overlayJiggle).toBe(false);
+  });
+  it('keeps the old look for settings written before the feature', () => {
+    const old = { threshold: 0.3, reminderStyle: 'overlay', reminderPreset: 'hands' };
+    const s = sanitizeSettings(old);
+    expect(s.overlayTemplates).toEqual(['classic']);
+    expect(s.overlayJiggle).toBe(false);
+    expect(s.threshold).toBe(0.3);
+  });
+  it('adds the new defaults to legacy cooldownMinutes settings', () => {
+    const s = sanitizeSettings({ cooldownMinutes: 5 });
+    expect(s.cooldownSeconds).toBe(300);
+    expect(s.overlayTemplates).toEqual(['classic']);
+    expect(s.overlayJiggle).toBe(false);
+  });
+  it('cleans garbage', () => {
+    expect(sanitizeSettings({ overlayTemplates: 'x', overlayJiggle: 1 })).toMatchObject({
+      overlayTemplates: ['classic'],
+      overlayJiggle: false,
+    });
+    expect(sanitizeSettings({ overlayTemplates: [1, null, 'nope', 'sky', 'sky', 'ocean'] }).overlayTemplates).toEqual([
+      'ocean',
+      'sky',
+    ]);
+  });
+  it('keeps an empty selection', () => {
+    expect(sanitizeSettings({ overlayTemplates: [] }).overlayTemplates).toEqual([]);
+    expect(applyPatch(DEFAULT_SETTINGS, { overlayTemplates: [] }).overlayTemplates).toEqual([]);
+  });
+  it('applyPatch accepts a multi-selection and rejects invalid values', () => {
+    const next = applyPatch(DEFAULT_SETTINGS, { overlayTemplates: ['sky', 'classic'], overlayJiggle: true });
+    expect(next.overlayTemplates).toEqual(['classic', 'sky']);
+    expect(next.overlayJiggle).toBe(true);
+    const kept = applyPatch(next, { overlayTemplates: 'nope', overlayJiggle: 'yes' });
+    expect(kept.overlayTemplates).toEqual(['classic', 'sky']);
+    expect(kept.overlayJiggle).toBe(true);
+  });
+  it('does not share the default array', () => {
+    sanitizeSettings({}).overlayTemplates.push('sky');
+    expect(DEFAULT_SETTINGS.overlayTemplates).toEqual(['classic']);
+  });
+});

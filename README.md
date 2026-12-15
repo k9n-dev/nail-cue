@@ -84,7 +84,10 @@ NailCue checks for new versions at startup (after about 30 seconds) and then onc
 ### Reminder styles
 
 - **Overlay (default):** a small frameless window, by default next to the mouse pointer (on the display the pointer is on, clamped to its work area, or a fixed top-right corner). It takes no focus and closes after 8 seconds or via its button.
-- **Notification:** a silent system notification, for people who prefer the OS channel and its assistive technology support. If the OS refuses it, the reminder is shown as an overlay instead and Settings shows a hint with a button to the notification settings. On macOS this is observed with ad-hoc signed builds.
+  - **Templates:** about 20 built-in templates (foreground colour, background colour and a short text, German and English). Settings shows each one with a live preview and lets you tick several. Every reminder picks one of the ticked templates at random and never the same one twice in a row (with a single template it repeats). The classic look is the default and the fallback when nothing is ticked, so upgrading changes nothing. If you choose your own wording, it always replaces the template text and only the colours rotate. Custom templates are not supported.
+  - **Accessibility:** every colour pair has at least 7:1 contrast (WCAG AAA, checked by a unit test). In forced colours / high contrast mode the overlay uses your system colours. No sounds, no other channels.
+  - **Shake (optional, off by default):** a short random horizontal shake when the overlay appears: sometimes none, sometimes light, sometimes strong. It is never played when the OS asks for reduced motion.
+- **Notification:** a silent system notification (unchanged, it does not use templates), for people who prefer the OS channel and its assistive technology support. If the OS refuses it, the reminder is shown as an overlay instead and Settings shows a hint with a button to the notification settings. On macOS this is observed with ad-hoc signed builds.
 
 ## Privacy
 

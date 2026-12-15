@@ -103,6 +103,10 @@ export interface Texts {
   customLabel: string;
   customHelp: string;
   customCount: string;
+  templatesLegend: string;
+  templatesHelp: string;
+  jiggleLabel: string;
+  jiggleHelp: string;
   positionLegend: string;
   positionCursor: string;
   positionCursorHelp: string;
@@ -307,6 +311,10 @@ const de: Texts = {
   customLabel: 'Eigener Text (höchstens 80 Zeichen)',
   customHelp: 'Frei wählbar, auch mit Emoji. Bleibt das Feld leer, wird der freundliche Standardhinweis verwendet.',
   customCount: 'Zeichen',
+  templatesLegend: 'Farbvorlagen für das Einblendfenster',
+  templatesHelp: 'Wähle eine oder mehrere Vorlagen. Bei jeder Erinnerung wird zufällig eine davon gezeigt, nie zweimal dieselbe hintereinander. Ohne Auswahl erscheint der klassische Look. Alle Farbpaare haben mindestens 7:1 Kontrast.',
+  jiggleLabel: 'Kurzes Wackeln beim Erscheinen',
+  jiggleHelp: 'Manchmal, mit zufälliger Stärke, wackelt das Fenster kurz. Entfällt, wenn das System reduzierte Bewegung verlangt.',
   positionLegend: 'Position des Einblendfensters',
   positionCursor: 'Beim Mauszeiger',
   positionCursorHelp: 'Erscheint auf dem Bildschirm, auf dem sich der Mauszeiger gerade befindet, ohne den Fokus zu nehmen.',
@@ -515,6 +523,10 @@ const en: Texts = {
   customLabel: 'Custom text (at most 80 characters)',
   customHelp: 'Free text, emoji welcome. If left empty, the friendly default hint is used.',
   customCount: 'characters',
+  templatesLegend: 'Overlay colour templates',
+  templatesHelp: 'Pick one or more templates. Each reminder shows one of them at random, never the same twice in a row. With nothing selected the classic look is used. Every colour pair has at least 7:1 contrast.',
+  jiggleLabel: 'Short shake when it appears',
+  jiggleHelp: 'Sometimes, with random strength, the overlay shakes briefly. Skipped when the system asks for reduced motion.',
   positionLegend: 'Overlay position',
   positionCursor: 'Near the mouse cursor',
   positionCursorHelp: 'Appears on the display where the mouse cursor currently is, without taking focus.',

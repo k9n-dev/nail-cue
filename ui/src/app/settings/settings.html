@@ -299,6 +299,41 @@
               </div>
             </fieldset>
 
+            @if (current().reminderStyle === 'overlay') {
+              <fieldset class="templates" aria-describedby="templates-help">
+                <legend>{{ t.templatesLegend }}</legend>
+                <p id="templates-help" class="help">{{ t.templatesHelp }}</p>
+                <div class="template-grid">
+                  @for (tpl of templates; track tpl.id) {
+                    <div class="template">
+                      <input
+                        [id]="'tpl-' + tpl.id"
+                        type="checkbox"
+                        [checked]="isTemplateSelected(tpl.id)"
+                        [attr.aria-describedby]="'tpl-text-' + tpl.id"
+                        (change)="toggleTemplate(tpl.id)"
+                      />
+                      <label [for]="'tpl-' + tpl.id">
+                        <span class="template-name">{{ templateName(tpl) }}</span>
+                        <span class="template-swatch" aria-hidden="true" [style.background]="tpl.bg" [style.color]="tpl.fg" [style.border-color]="tpl.fg">{{ templatePreviewText(tpl) }}</span>
+                      </label>
+                      <span [id]="'tpl-text-' + tpl.id" class="visually-hidden">{{ templatePreviewText(tpl) }}</span>
+                    </div>
+                  }
+                </div>
+              </fieldset>
+              <div class="choice">
+                <input
+                  id="overlay-jiggle"
+                  type="checkbox"
+                  [checked]="current().overlayJiggle"
+                  aria-describedby="overlay-jiggle-help"
+                  (change)="setJiggle($event)"
+                />
+                <label for="overlay-jiggle">{{ t.jiggleLabel }}</label>
+                <p id="overlay-jiggle-help" class="help">{{ t.jiggleHelp }}</p>
+              </div>
+            }
             <fieldset>
               <legend>{{ t.presetLegend }}</legend>
               @for (preset of presets; track preset) {

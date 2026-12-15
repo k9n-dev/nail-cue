@@ -7,12 +7,14 @@ import {
   CUSTOM_WORDING_MAX_LENGTH,
   DWELL_SECONDS_RANGE,
   EMPTY_COUNTER,
+  OVERLAY_TEMPLATES,
   PRESET_TEXTS,
   reminderText,
   THRESHOLD_RANGE,
   type LanguageSetting,
   type NailCueSettings,
   type OverlayPosition,
+  type OverlayTemplate,
   type ReminderCounter,
   type ReminderPreset,
   type ReminderStyle,
@@ -92,6 +94,7 @@ export class Settings implements OnInit {
   protected readonly dwellRange = DWELL_SECONDS_RANGE;
   protected readonly cooldownRange = COOLDOWN_SECONDS_RANGE;
   protected readonly customMax = CUSTOM_WORDING_MAX_LENGTH;
+  protected readonly templates: readonly OverlayTemplate[] = OVERLAY_TEMPLATES;
   protected readonly presets: readonly Exclude<ReminderPreset, 'custom'>[] = ['fingers', 'pause', 'hands', 'breath'];
   /** Shape (not colour) that repeats the monitoring state. Decorative, the text carries the meaning. */
   protected readonly shapes: StatusShape = { stopped: '○', starting: '◐', running: '●', paused: '❚❚', error: '▲' };
@@ -254,6 +257,26 @@ export class Settings implements OnInit {
 
   protected setPosition(overlayPosition: OverlayPosition): Promise<void> {
     return this.save({ overlayPosition });
+  }
+  protected isTemplateSelected(id: string): boolean {
+    return this.settings.settings().overlayTemplates.includes(id);
+  }
+  protected toggleTemplate(id: string): Promise<void> {
+    const selected = this.settings.settings().overlayTemplates;
+    const overlayTemplates = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
+    return this.save({ overlayTemplates });
+  }
+  protected setJiggle(event: Event): Promise<void> {
+    return this.save({ overlayJiggle: (event.target as HTMLInputElement).checked });
+  }
+  /** Text shown in a template's preview. Classic, and any template while custom wording is set, shows the current wording. */
+  protected templateName(template: OverlayTemplate): string {
+    return template.name[this.settings.language()];
+  }
+  protected templatePreviewText(template: OverlayTemplate): string {
+    const s = this.settings.settings();
+    const hasCustomWording = s.reminderPreset === 'custom' && this.customShown().trim() !== '';
+    return hasCustomWording ? this.preview() : (template.text?.[this.settings.language()] ?? this.preview());
   }
   protected setCaptureExclusion(event: Event): Promise<void> {
     return this.save({ excludeWindowsFromCapture: (event.target as HTMLInputElement).checked });

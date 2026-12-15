@@ -1,11 +1,15 @@
 import { app, BrowserWindow, Notification } from 'electron';
 import {
+  getOverlayTemplate,
+  pickJiggle,
+  pickTemplate,
   reminderText,
   resolveLanguage,
   type Language,
   type NailCueSettings,
   type OverlayPosition,
   type ReminderSource,
+  templateText,
 } from '@nailcue/core';
 import { recordReminder } from './counter-store';
 import { IPC_EVENTS, type OverlayPayload } from './ipc-channels';
@@ -26,6 +30,8 @@ const NOTIFICATION_RELEASE_MS = 60_000;
 let overlayReady = false;
 let pending: OverlayRequest | null = null;
 let hideTimer: NodeJS.Timeout | null = null;
+/** Last template shown, kept in memory only, so the same one is not shown twice in a row. */
+let lastTemplateId: string | null = null;
 
 export function resolveUiLanguage(settings: Pick<NailCueSettings, 'language'>): Language {
   return resolveLanguage(settings.language, app.getLocale());
@@ -89,9 +95,23 @@ function deliver(request: OverlayRequest): void {
   hideTimer = setTimeout(hideOverlay, payload.durationMs + FADE_OUT_MS);
 }
 
+/** Explicit custom wording always wins over a template's own text; only the colours rotate then. */
+function overlayPayload(text: string, lang: Language, settings: NailCueSettings): OverlayPayload {
+  const templateId = pickTemplate(settings.overlayTemplates, lastTemplateId);
+  lastTemplateId = templateId;
+  const hasCustomWording = settings.reminderPreset === 'custom' && settings.customWording.trim() !== '';
+  const template = getOverlayTemplate(templateId);
+  return {
+    text: hasCustomWording ? text : templateText(template, text, lang),
+    durationMs: OVERLAY_DURATION_MS,
+    language: lang,
+    templateId,
+    jiggle: pickJiggle(settings.overlayJiggle),
+  };
+}
 function showOverlay(text: string, lang: Language, settings: NailCueSettings): void {
   const request: OverlayRequest = {
-    payload: { text, durationMs: OVERLAY_DURATION_MS, language: lang },
+    payload: overlayPayload(text, lang, settings),
     position: settings.overlayPosition,
   };
   if (!getWindow('overlay')) {

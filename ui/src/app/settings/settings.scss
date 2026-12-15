@@ -469,6 +469,57 @@ legend {
   }
 }
 
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+.template {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: start;
+  padding: 0.5rem;
+  border: 1px solid var(--nc-edge);
+  border-radius: 8px;
+  &:has(input:focus-visible) {
+    background: var(--nc-hover);
+  }
+  &:has(input:checked) {
+    border-width: 2px;
+    padding: calc(0.5rem - 1px);
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    cursor: pointer;
+    // Stretch the click area over the whole card.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+  input {
+    position: relative;
+    z-index: 1;
+    margin-block-start: 0.2rem;
+  }
+}
+.template-name {
+  font-weight: 600;
+}
+.template-swatch {
+  display: block;
+  padding: 0.5rem 0.625rem;
+  border: 2px solid;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 .custom-field {
   display: flex;
   flex-direction: column;
@@ -523,7 +574,8 @@ legend {
   }
 
   .alert,
-  .preview {
+  .preview,
+  .template {
     border-color: CanvasText;
   }
 
