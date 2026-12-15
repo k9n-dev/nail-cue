@@ -1,4 +1,5 @@
 import { DEFAULT_QUIET_HOURS, type QuietHours } from './quiet-hours';
+import { DEFAULT_OVERLAY_TEMPLATES, sanitizeOverlayTemplates } from './overlay-templates';
 import { OVERLAY_POSITIONS, type OverlayPosition } from './overlay-position';
 
 /** Single source of truth for settings defaults, ranges and validation. Pure, no I/O. */
@@ -32,6 +33,13 @@ export interface NailCueSettings {
    * overlay) out of screenshots and screen sharing. Off is needed for own screenshots/bug reports.
    */
   excludeWindowsFromCapture: boolean;
+  /**
+   * Ids of the selected built-in overlay templates (colours and text). One is picked at random per
+   * overlay reminder. Empty falls back to the classic look. Ignored by the notification style.
+   */
+  overlayTemplates: string[];
+  /** Randomly shake the overlay briefly when it appears. Never when the OS asks for reduced motion. */
+  overlayJiggle: boolean;
   language: LanguageSetting;
   launchAtLogin: boolean;
   /**
@@ -61,6 +69,8 @@ export const DEFAULT_SETTINGS: NailCueSettings = {
   customWording: '',
   overlayPosition: 'cursor',
   excludeWindowsFromCapture: true,
+  overlayTemplates: [...DEFAULT_OVERLAY_TEMPLATES],
+  overlayJiggle: false,
   language: 'system',
   launchAtLogin: false,
   cameraDeviceId: '',
@@ -115,7 +125,9 @@ function sanitizeQuietHours(raw: unknown, base: QuietHours): QuietHours {
 
 /** Applies only the fields present in `patch` on top of a valid `base`; everything else is kept. */
 function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
-  if (!isRecord(raw)) return { ...base, quietHours: { ...base.quietHours } };
+  if (!isRecord(raw)) {
+    return { ...base, quietHours: { ...base.quietHours }, overlayTemplates: [...base.overlayTemplates] };
+  }
   const r = raw;
   const pick = <K extends keyof NailCueSettings>(key: K, fn: (v: unknown) => NailCueSettings[K]): NailCueSettings[K] =>
     has(r, key) ? fn(r[key]) : base[key];
@@ -138,6 +150,11 @@ function merge(base: NailCueSettings, raw: unknown): NailCueSettings {
     excludeWindowsFromCapture: pick('excludeWindowsFromCapture', (v) =>
       typeof v === 'boolean' ? v : base.excludeWindowsFromCapture,
     ),
+    overlayTemplates:
+      has(r, 'overlayTemplates') && Array.isArray(r['overlayTemplates'])
+        ? sanitizeOverlayTemplates(r['overlayTemplates'])
+        : [...base.overlayTemplates],
+    overlayJiggle: pick('overlayJiggle', (v) => (typeof v === 'boolean' ? v : base.overlayJiggle)),
     language: pick('language', (v) => oneOf(v, LANGUAGE_SETTINGS, base.language)),
     launchAtLogin: pick('launchAtLogin', (v) => (typeof v === 'boolean' ? v : base.launchAtLogin)),
     cameraDeviceId: pick('cameraDeviceId', sanitizeCameraDeviceId),

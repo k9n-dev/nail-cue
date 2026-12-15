@@ -1,4 +1,14 @@
-<div class="toast" [class.visible]="visible()" role="status" aria-live="polite">
+<div
+  class="toast"
+  [class.visible]="visible()"
+  [class.jiggle-light]="shaking() === 'light'"
+  [class.jiggle-strong]="shaking() === 'strong'"
+  [style.--nc-t-bg]="bg()"
+  [style.--nc-t-fg]="fg()"
+  role="status"
+  aria-live="polite"
+  (animationend)="shaking.set('none')"
+>
   @if (visible()) {
     <p class="text">{{ text() }}</p>
     <button type="button" (click)="dismiss()">{{ t.overlayDismiss }}</button>

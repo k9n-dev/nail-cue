@@ -117,6 +117,10 @@ export interface OverlayPayload {
   /** Auto-hide delay in milliseconds. */
   durationMs: number;
   language: 'de' | 'en';
+  /** Id of the chosen built-in overlay template; the renderer looks the colours up in core. */
+  templateId: string;
+  /** Random shake intensity for this reminder. */
+  jiggle: 'none' | 'light' | 'strong';
 }
 
 export interface AppInfo {
