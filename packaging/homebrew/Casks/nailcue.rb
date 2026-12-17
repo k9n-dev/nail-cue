@@ -3,7 +3,7 @@
 cask "nailcue" do
   # ---------------------------------------------------------------------------
   # Quarantine switch (one line). NailCue is only ad-hoc signed, not notarized.
-  #   true  = postflight removes the quarantine flag, so Gatekeeper does not block the first launch.
+  #   true  = postflight_steps removes the quarantine flag, so Gatekeeper does not block the first launch.
   #           Tradeoff: Gatekeeper's check is skipped for NailCue, you trust this tap and the release.
   #   false = nothing is removed, caveats print the manual "Open Anyway" steps instead.
   # ---------------------------------------------------------------------------
@@ -34,13 +34,10 @@ cask "nailcue" do
 
   app "NailCue.app"
 
-  # Legacy `postflight` instead of Homebrew 7's `postflight_steps`: it works on every Homebrew version.
-  # `brew style` (7.x) flags it (Cask/InstallSteps); that only matters for the official cask repo.
-  postflight do
+  # `postflight_steps` needs Homebrew 7 or newer (the legacy `postflight` block is deprecated there).
+  postflight_steps do
     if strip_quarantine
-      system_command "/usr/bin/xattr",
-                     args: ["-dr", "com.apple.quarantine", "#{appdir}/NailCue.app"],
-                     sudo: false
+      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/NailCue.app"]
     end
   end
 
